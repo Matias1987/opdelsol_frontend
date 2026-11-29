@@ -15,7 +15,7 @@ export default function OperacionesMovilPendientes({ onContinuar }) {
       const  {data} = await fetchConRetryYTimeout(
         get.lista_operaciones_movil //+ "?estado=PENDIENTE",
       );
-      alert(JSON.stringify(data))
+     // alert(JSON.stringify(data))
       setOperaciones(data);
       setUltimaActualizacion(new Date());
     } catch (error) {
