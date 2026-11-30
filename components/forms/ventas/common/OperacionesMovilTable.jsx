@@ -32,23 +32,23 @@ export default function OperacionesMovilTable({ data = [], onContinuar }) {
     });
   }, [data, search, vendedor, sucursal]);
   const columns = [
-    {
+    /*{
       title: "Código",
       dataIndex: "codigo",
       width: 120,
       render: (value) => <Tag color="blue">{value}</Tag>,
-    },
+    },*/
     {
       width: 200,
       title: "Cliente",
       dataIndex: "clienteNombre",
-      render: (_,record)=><span style={{fontWeight:"600"}}>{record.clienteNombre}</span>
+      render: (_,record)=><>Cliente: <span style={{fontWeight:"600"}}>{record.clienteNombre}</span></>
     },
     {
       width: 110,
       title: "Vendedor",
       dataIndex: "vendedorNombre",
-      render: (_,record)=><span style={{fontWeight:"600", color:"#2236aa", fontStyle:"italic"}}>{record.vendedorNombre}</span>
+      render: (_,record)=><>Vendedor:<span style={{fontWeight:"600", color:"#2236aa", fontStyle:"italic"}}> {record.vendedorNombre}</span></>
     },
     /*{
       title: "Vendedor",
@@ -107,7 +107,7 @@ export default function OperacionesMovilTable({ data = [], onContinuar }) {
     },
   ];
   return (
-    <Card title="Operaciones generadas desde móvil">
+    <Card>
       <Space
         wrap
         style={{
@@ -115,7 +115,7 @@ export default function OperacionesMovilTable({ data = [], onContinuar }) {
           width: "100%",
         }}
       >
-        <Input
+        {/*<Input
           allowClear
           prefix={<SearchOutlined />}
           placeholder="Buscar por código o cliente"
@@ -129,12 +129,12 @@ export default function OperacionesMovilTable({ data = [], onContinuar }) {
           style={{ width: 200 }}
           onChange={setVendedor}
         >
-          {/*vendedores.map((item) => (
+          vendedores.map((item) => (
             <Option key={item} value={item}>
               {item}
             </Option>
-          ))*/}
-        </Select>
+          ))
+        </Select>*/}
         {/*<Select
           allowClear
           placeholder="Sucursal"

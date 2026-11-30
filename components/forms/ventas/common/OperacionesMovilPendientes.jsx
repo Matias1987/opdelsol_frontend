@@ -36,7 +36,7 @@ export default function OperacionesMovilPendientes({ onContinuar }) {
   }, [cargarOperaciones]);
   return (
     <Card
-      title="Operaciones recibidas desde móvil"
+      title=""
       extra={
         <Space>
           {ultimaActualizacion && (

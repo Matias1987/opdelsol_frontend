@@ -17,7 +17,7 @@ import {
 } from "antd";
 import { useEffect, useMemo, useRef, useState } from "react";
 import SelectVendedor from "@/components/usuario/vendedor/SelectVendedor";
-import { post } from "@/src/urls";
+import { post, public_urls } from "@/src/urls";
 import { post_method } from "@/src/helpers/post_helper";
 import PlusCircleOutlined from "@ant-design/icons/PlusCircleOutlined";
 import SaveFilled from "@ant-design/icons/SaveFilled";
@@ -41,6 +41,8 @@ import SelectMedicoV2 from "../../ventas/common/SelectMedicoV2";
 import SelectObraSocialV2 from "../../ventas/common/SelectObraSocialV2";
 import {
   ClockCircleOutlined,
+  DeleteFilled,
+  DeleteOutlined,
   PlusOutlined,
   ScanOutlined,
   StarOutlined,
@@ -172,7 +174,6 @@ const VentaMultipleMinorista = ({
       );
       current[key] = values[index];
     });
-
 
     return cloned;
   };
@@ -992,10 +993,28 @@ const VentaMultipleMinorista = ({
                 borderRadius: "16px",
                 boxShadow: "0 4px 4px 0 rgba(0,0,0,0.2)",
               }}
+              icon={<SaveFilled />}
             >
-              <SaveFilled />
               Guardar
             </Button>
+            &nbsp;
+            <Button
+              danger
+              type="default"
+              size="middle"
+              onClick={(_) => {
+                if (!confirm("Cancelar?")) {
+                  return;
+                }
+
+                window.location.replace(public_urls.dashboard_venta);
+              }}
+              style={{
+                borderRadius: "16px",
+                boxShadow: "0 4px 4px 0 rgba(0,0,0,0.2)",
+              }}
+              icon={<DeleteFilled />}
+            ></Button>
           </>
         }
         size="small"
