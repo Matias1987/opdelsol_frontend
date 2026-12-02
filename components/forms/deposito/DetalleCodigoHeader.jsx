@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { get } from "@/src/urls";
 import TagsSmall from "@/components/etiquetas/tagsSmall";
 import DefaultImageProduct from "@/components/etc/imagen/default_image_prod";
+import { formatFloat } from "@/src/helpers/formatters";
 
 const DetalleCodigoHeader = ({ idcodigo, size, hideImage, hidePrice }) => {
   const [codigo, setCodigo] = useState(null);
@@ -82,7 +83,7 @@ const DetalleCodigoHeader = ({ idcodigo, size, hideImage, hidePrice }) => {
                       color: "#02005e",
                     }}
                   >
-                    <i>$&nbsp;{codigo.precio}</i>
+                    <i>$&nbsp;{formatFloat(codigo.precio)}</i>
                   </span>{" "}
                 </div>
               </Col>

@@ -89,6 +89,7 @@ const EditarStockIndiv = (props) => {
         idcodigo: props.idcodigo,
         costo: editarCosto ? (isNaN(costo) ? 0 : parseFloat(costo)) : -1,
         cant_modif: stock.cant_modif,
+        dif: stock.cantidad - stock.cant_ant,
       },
       (response) => {
         alert("Cambios guardados");

@@ -441,6 +441,8 @@ const post = {
     update_venta: remote_base_url + "ventas/save/modif/v/",
     cambiar_estado_descuento: remote_base_url + "dc/cambiar/estado/",
     anular_venta_multiple: remote_base_url + "tm/anular/",
+
+    modificar_cantidad_ideal: remote_base_url + "stock/modificar_cantidad_ideal/",
   },
 };
 

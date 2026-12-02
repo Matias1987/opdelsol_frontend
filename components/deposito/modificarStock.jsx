@@ -20,6 +20,7 @@ import IconViewSubgrupoSelector from "./iconViewSubgrupoSelector";
 import CloseOutlined from "@ant-design/icons/CloseOutlined";
 import DetalleSubgrupo from "../DetalleSubgrupo";
 import AdministradorImagenes from "../etc/imagen/administrador_imagenes";
+import CantidadIdealForm from "./CargaCantidadIdeal";
 
 const ModificarStock = ({ dataDef, defIdFamilia, familiaEnabled }) => {
   const [usuarioDep, setUsuarioDep] = useState(false);
@@ -55,6 +56,9 @@ const ModificarStock = ({ dataDef, defIdFamilia, familiaEnabled }) => {
   const [sucuralSelectEnabled, setSucursalSelectEnabled] = useState(false);
 
   const [popupImagenesOpen, setPopupImagenesOpen] = useState(false);
+
+  const [popupEditarCantidadIdealOpen, setPopupEditarCantidadIdealOpen] =
+    useState(false);
 
   const [defIdSubgrupo, setDefIdSubgrupo] = useState(null);
   //const regexp_bif = /^([0-9\.]{0,})([A-Z_]+)(_)([\-|\+]?[0-9\.]+)(_)(L|R)(_ADD_)([0-9\.]+)/;
@@ -170,6 +174,12 @@ const ModificarStock = ({ dataDef, defIdFamilia, familiaEnabled }) => {
       case 5:
         setSelectedIdCodigo(idcodigo);
         setPopupImagenesOpen(true);
+        break;
+      case 6:
+        setSelectedIdCodigo(idcodigo);
+        setPopupEditarCantidadIdealOpen(true);
+        break;
+      default:
         break;
     }
   };
@@ -344,7 +354,9 @@ const ModificarStock = ({ dataDef, defIdFamilia, familiaEnabled }) => {
           </Col>
         </Row>
         <Row>
-          <Col style={{ padding: "6px", width: menuFolded ? "100px" : "260px" }}>
+          <Col
+            style={{ padding: "6px", width: menuFolded ? "100px" : "260px" }}
+          >
             <SideMenuListaStock
               familiaEnabled={familiaEnabled}
               defIdFamilia={defIdFamilia}
@@ -568,13 +580,46 @@ const ModificarStock = ({ dataDef, defIdFamilia, familiaEnabled }) => {
           </Col>
         </Row>
       </Modal>
-      <Modal open={popupImagenesOpen} footer={null} width={"80%"} destroyOnClose onCancel={() => setPopupImagenesOpen(false)}>
+      <Modal
+        open={popupImagenesOpen}
+        footer={null}
+        width={"80%"}
+        destroyOnClose
+        onCancel={() => setPopupImagenesOpen(false)}
+      >
         <Row>
           <Col span={24}>
-            <AdministradorImagenes idcodigo={selectedIdCodigo} record={null} callback={_=>{ setValueChanged(!valueChanged)}} />
+            <AdministradorImagenes
+              idcodigo={selectedIdCodigo}
+              record={null}
+              callback={(_) => {
+                setValueChanged(!valueChanged);
+              }}
+            />
           </Col>
         </Row>
       </Modal>
+      <Modal
+        open={popupEditarCantidadIdealOpen}
+        footer={null}
+        width={"60%"}
+        destroyOnClose
+        onCancel={() => setPopupEditarCantidadIdealOpen(false)}
+      >
+        <Row>
+          <Col span={24}>
+            <CantidadIdealForm
+              productoId={selectedIdCodigo}
+              idsucursal={idsucursal}
+              callback={(_) => {
+                setValueChanged(!valueChanged);
+                setPopupEditarCantidadIdealOpen(false);
+              }}
+            />
+          </Col>
+        </Row>
+      </Modal>
+      {/** endregion modales */}
     </>
   );
 };
