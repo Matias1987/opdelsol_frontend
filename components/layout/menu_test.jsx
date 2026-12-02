@@ -202,6 +202,9 @@ export default function TestMenu() {
             </span>
           }
         >
+          <Menu.Item key={"pedidos"}>
+            <Link href={get_url_to("deposito/pedidos/")}>Pedidos</Link>
+          </Menu.Item>
           <Menu.Item key="sub4_29">
             <Link href={get_url_to("deposito/proveedores/lista_proveedores")}>
               Proveedores

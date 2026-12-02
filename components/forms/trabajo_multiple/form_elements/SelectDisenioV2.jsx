@@ -58,20 +58,14 @@ const SelectDisenioV2 = ({
     fetch(url)
       .then((res) => res.json())
       .then((res) => {
+        setLoading(false);
         const options = res.data.map((sg) => ({
           label: sg.grupo + " / " + sg.nombre_corto,
           value: sg.idsubgrupo,
           precio: sg.precio_defecto_mayorista,
         }));
         setData(options);
-        setLoading(false);
-        const _defaultId = 676988;
-        if (_defaultId) {
-          const _opt = options.find((r) => +r.value === +_defaultId);
-          if (_opt) {
-            onChange(_opt);
-          }
-        }
+        
       });
     //... to do
   };

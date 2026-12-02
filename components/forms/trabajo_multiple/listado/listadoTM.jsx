@@ -220,7 +220,7 @@ const ListadoVentasTM = (_) => {
       render: (_, record) => (
         <>
           {+record.isParent === 1 &&
-          ("TERMINADO" == record.estado || ignorar_paso_taller) &&
+          ("TERMINADO" == record.estado ) &&
           "ENTREGADO" != record.estado &&
           "ANULADO" != record.estado ? (
             <Button
