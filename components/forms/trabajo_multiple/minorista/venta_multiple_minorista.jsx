@@ -102,7 +102,7 @@ const VentaMultipleMinorista = ({
     horaRetiro: null,
     comentarios: "",
     fksucursal: globals.obtenerSucursal(),
-    fkcaja: 0,
+    fkcaja: 5046,
     json_items: "",
     tk: "",
     uid: "",
@@ -236,7 +236,7 @@ const VentaMultipleMinorista = ({
 
     setVenta((v) => ({
       ...v,
-      subtotal: _subtotal,
+      subtotal: parseFloat(isNaN(_subtotal) ? 0 : _subtotal),
       total:
         parseFloat(_subtotal) -
         parseFloat(v.descuento) -
@@ -378,7 +378,7 @@ const VentaMultipleMinorista = ({
     if (index !== -1) {
       modTrabajos.splice(index, 1);
     }
-    calcularTotal(modTrabajos);
+    const _subtotal = calcularTotal(modTrabajos);
 
     setTrabajos((t) => {
       return modTrabajos;
@@ -432,7 +432,7 @@ const VentaMultipleMinorista = ({
 
       return {
         ...venta,
-        trabajos: parse_for_backcmp(trabajos[0]),
+        productos: parse_for_backcmp(trabajos[0]),
         tipo: _tipo_id,
       };
     }
@@ -554,6 +554,11 @@ const VentaMultipleMinorista = ({
     }
     */
     setFinalV(__v);
+
+     post_method(post.insert.venta,__v,(response)=>{
+      alert("Venta finalizada correctamente");
+     })
+
     return;
     const idvendedor =
       cambiar_vendedor == 0 ? +globals.obtenerUID() : venta.fkusuario;
