@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { Button, Col, Modal, Row, Table } from "antd";
+import { Button, Col, Modal, Row, Table, Tabs } from "antd";
 import SubGrupoFormV3 from "../forms/deposito/SubgrupoFormV3";
 import EditFilled from "@ant-design/icons/EditFilled";
 import { get } from "@/src/urls";
 import { formatFloat } from "@/src/helpers/formatters";
+import ListaPreciosV3 from "./listaPreciosV3";
+import ListaPreciosV5 from "./listaPreciosV5";
 
 const ListaPreciosMayorista = (_) => {
   const [popupDetalleOpen, setPopupDetalleOpen] = useState(false);
@@ -36,6 +38,31 @@ const ListaPreciosMayorista = (_) => {
           </Button>
         </>
       ),
+    },
+  ];
+
+  const items = [
+    {
+      key: "1",
+      label: "Trabajos Laboratorio",
+      children: (
+        <Table
+          dataSource={data}
+          columns={columns}
+          loading={loading}
+          pagination={false}
+          scroll={{ y: 400 }}
+          size="small"
+          rowClassName={(record, index) =>
+            index % 2 === 0 ? "table-row-light" : "table-row-dark"
+          }
+        />
+      ),
+    },
+    {
+      key: "2",
+      label: "Cristales",
+      children: <ListaPreciosV5 modoMayorista={true} />,
     },
   ];
 
@@ -74,14 +101,7 @@ const ListaPreciosMayorista = (_) => {
     <>
       <Row>
         <Col span={24}>
-          <Table
-            dataSource={data}
-            columns={columns}
-            loading={loading}
-            pagination={false}
-            scroll={{ y: 400 }}
-            size="small"
-          />
+          <Tabs defaultActiveKey="1" items={items} type="card" />
         </Col>
       </Row>
 

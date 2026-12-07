@@ -52,6 +52,13 @@ export default function MenuDistribuidora({ onNuevaVentaClick, showBadge }) {
       key: "/v1/distribuidora/clientes",
       icon: <UserOutlined />,
     },
+    
+    {
+      label: <Link href={public_urls.precios_distribuidora}>Precios</Link>,
+      key: "/v1/distribuidora/precios",
+      icon: <DollarOutlined />,
+    },
+
     {
       label: <Link href={public_urls.productos_distribuidora}>Productos</Link>,
       key: "/v1/distribuidora/productos",
@@ -98,7 +105,7 @@ export default function MenuDistribuidora({ onNuevaVentaClick, showBadge }) {
         }}
       ></div>
       <Menu
-        style={{ width: "700px" }}
+        style={{ width: "100%" }}
         styles={{
           root: { padding: "2px" }, // Custom padding for the main wrapper
         }}

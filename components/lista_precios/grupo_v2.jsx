@@ -20,6 +20,9 @@ const GrupoV2 = ({
   readOnly,
   idgrupo,
   onEditarGrupoClick,
+  modoMayorista = false,
+  pMostrarPrecioPar = true,
+  pMostrarPrecioCaja = false,
 }) => {
   const [loading, setLoading] = useState(false);
   const [subgrupos, setSubgrupos] = useState([]);
@@ -57,7 +60,7 @@ const GrupoV2 = ({
     {
       title: <div style={{ textAlign: "right" }}>Precio</div>,
       dataIndex: "precio",
-      render: (_, { precio, precio_par, idfamilia }) => (
+      render: (_, { precio, precio_par, idfamilia, precio_mayorista }) => (
         <div
           style={{
             textAlign: "right",
@@ -69,8 +72,16 @@ const GrupoV2 = ({
           {
             <>
               <>
-                {`Indv.: $ ${formatFloat(precio)}`}
-                {mostrarPrecioPar ? (
+                {modoMayorista ? (
+                  <span style={{ color: "blue" }}>
+                    {`$ ${formatFloat(precio_mayorista)}`}
+                  </span>
+                ) : (
+                  <span style={{ color: "black" }}>
+                    {`Indv.: $ ${formatFloat(precio)}`}
+                  </span>
+                )}
+                {!modoMayorista && pMostrarPrecioPar && mostrarPrecioPar ? (
                   <>
                     <br />
                     <span style={{ color: "red" }}>
@@ -152,7 +163,14 @@ const GrupoV2 = ({
           size="small"
           style={{ width: "100%" }}
           title={(_) => (
-            <div style={{ display: "flex", justifyContent: "space-between", color:"#fd0303", fontWeight:"400" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                color: "#fd0303",
+                fontWeight: "400",
+              }}
+            >
               <div>
                 <span>{nombre /*+ props.idgrupo*/}</span>
               </div>

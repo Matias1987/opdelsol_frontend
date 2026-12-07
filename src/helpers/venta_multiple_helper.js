@@ -166,7 +166,7 @@ const parse_for_backcmp = (trabajos) => {
   const lejos = trabajos.items.lejos;
   const cerca = trabajos.items.cerca;
   if (lejos) {
-    if (lejos.od_idcodigo != "") {
+    if (lejos.od_idcodigo && lejos.od_idcodigo != "") {
       items["lejos_od"] = {
         idcodigo: lejos.od_idcodigo,
         tipo: "LEJOS_OD",
@@ -179,7 +179,7 @@ const parse_for_backcmp = (trabajos) => {
       };
       items["lejos_od_visible"] = true;
     }
-    if (lejos.oi_idcodigo != "") {
+    if (lejos.oi_idcodigo && lejos.oi_idcodigo != "") {
       items["lejos_oi"] = {
         idcodigo: lejos.od_idcodigo,
         tipo: "LEJOS_OI",
@@ -193,7 +193,7 @@ const parse_for_backcmp = (trabajos) => {
 
       items["lejos_oi_visible"] = true;
     }
-    if (lejos.armazon_idcodigo != "") {
+    if (lejos.armazon_idcodigo && lejos.armazon_idcodigo != "") {
       items["lejos_armazon"] = {
         idcodigo: lejos.armazon_idcodigo,
         tipo: "LEJOS_ARMAZON",
@@ -205,7 +205,7 @@ const parse_for_backcmp = (trabajos) => {
 
       items["lejos_armazon_visible"] = true;
     }
-    if (lejos.tratamiento_idcodigo != "") {
+    if (lejos.tratamiento_idcodigo && lejos.tratamiento_idcodigo != "") {
       items["lejos_tratamiento"] = {
         idcodigo: lejos.armazon_idcodigo,
         tipo: "LEJOS_TRATAMIENTO",
@@ -219,7 +219,7 @@ const parse_for_backcmp = (trabajos) => {
     }
   }
   if (cerca) {
-    if (cerca.od_idcodigo != "") {
+    if (cerca.od_idcodigo && cerca.od_idcodigo != "") {
       items["cerca_od"] = {
         idcodigo: cerca.od_idcodigo,
         tipo: "CERCA_OD",
@@ -233,7 +233,7 @@ const parse_for_backcmp = (trabajos) => {
 
       items["cerca_od_visible"] = true;
     }
-    if (cerca.oi_idcodigo != "") {
+    if (cerca.oi_idcodigo && cerca.oi_idcodigo != "") {
       items["cerca_oi"] = {
         idcodigo: cerca.od_idcodigo,
         tipo: "CERCA_OI",
@@ -247,7 +247,7 @@ const parse_for_backcmp = (trabajos) => {
 
       items["cerca_oi_visible"] = true;
     }
-    if (cerca.armazon_idcodigo != "") {
+    if (cerca.armazon_idcodigo && cerca.armazon_idcodigo != "") {
       items["cerca_armazon"] = {
         idcodigo: cerca.armazon_idcodigo,
         tipo: "CERCA_ARMAZON",
@@ -259,7 +259,7 @@ const parse_for_backcmp = (trabajos) => {
 
       items["cerca_armazon_visible"] = true;
     }
-    if (cerca.tratamiento_idcodigo != "") {
+    if (cerca.tratamiento_idcodigo && cerca.tratamiento_idcodigo != "") {
       items["cerca_tratamiento"] = {
         idcodigo: cerca.armazon_idcodigo,
         tipo: "CERCA_TRATAMIENTO",
