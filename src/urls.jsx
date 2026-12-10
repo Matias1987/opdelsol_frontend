@@ -683,6 +683,9 @@ const get = {
 
   //movil
   lista_operaciones_movil: remote_base_url + "movil/operaciones",
+
+  //movimiento stock
+  lista_movimiento_stock: remote_base_url + "movimiento_stock/listar",
 };
 
 module.exports = {

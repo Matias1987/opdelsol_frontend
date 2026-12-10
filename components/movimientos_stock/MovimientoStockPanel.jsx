@@ -19,10 +19,7 @@ import {
   Alert,
 } from "antd";
 
-import {
-  ReloadOutlined,
-  SearchOutlined,
-} from "@ant-design/icons";
+import { ReloadOutlined, SearchOutlined } from "@ant-design/icons";
 
 const { RangePicker } = DatePicker;
 
@@ -45,20 +42,21 @@ export default function MovimientosStockPanel({
   onBuscar,
   onRecargar,
   onAbrirReferencia,
+  pagination = { current: 1, pageSize: 50, total: 0 },
 }) {
   const [filtros, setFiltros] = useState({
     fechas: null,
+    sucursalId: undefined,
+    productoId: undefined,
+    usuarioId: undefined,
     tipo: undefined,
-    codigo: "",
-    referencia: "",
+    referenciaId: undefined,
+    referenciaTabla: undefined,
   });
 
-  const [detalleVisible, setDetalleVisible] =
-    useState(false);
+  const [detalleVisible, setDetalleVisible] = useState(false);
 
-  const [movimientoSeleccionado,
-    setMovimientoSeleccionado] =
-    useState(null);
+  const [movimientoSeleccionado, setMovimientoSeleccionado] = useState(null);
 
   const abrirDetalle = (movimiento) => {
     setMovimientoSeleccionado(movimiento);
@@ -69,44 +67,22 @@ export default function MovimientosStockPanel({
     const hoy = dayjs().format("YYYY-MM-DD");
 
     const movimientosHoy = data.filter(
-      (item) =>
-        dayjs(item.fecha).format(
-          "YYYY-MM-DD",
-        ) === hoy,
+      (item) => dayjs(item.fecha).format("YYYY-MM-DD") === hoy,
     );
 
     return {
-      movimientosHoy:
-        movimientosHoy.length,
+      movimientosHoy: movimientosHoy.length,
 
       entradasHoy: movimientosHoy
-        .filter(
-          (x) => Number(x.cantidad) > 0,
-        )
-        .reduce(
-          (acc, x) =>
-            acc + Number(x.cantidad),
-          0,
-        ),
+        .filter((x) => Number(x.cantidad) > 0)
+        .reduce((acc, x) => acc + Number(x.cantidad), 0),
 
       salidasHoy: movimientosHoy
-        .filter(
-          (x) => Number(x.cantidad) < 0,
-        )
-        .reduce(
-          (acc, x) =>
-            acc +
-            Math.abs(
-              Number(x.cantidad),
-            ),
-          0,
-        ),
+        .filter((x) => Number(x.cantidad) < 0)
+        .reduce((acc, x) => acc + Math.abs(Number(x.cantidad)), 0),
 
       ajustesHoy: movimientosHoy.filter(
-        (x) =>
-          x.tipo === "CORRECCION" ||
-          x.tipo ===
-            "AJUSTE_INVENTARIO",
+        (x) => x.tipo === "CORRECCION" || x.tipo === "AJUSTE_INVENTARIO",
       ).length,
     };
   }, [data]);
@@ -116,13 +92,8 @@ export default function MovimientosStockPanel({
       title: "Fecha",
       dataIndex: "fecha",
       width: 170,
-      sorter: (a, b) =>
-        new Date(a.fecha) -
-        new Date(b.fecha),
-      render: (value) =>
-        dayjs(value).format(
-          "DD/MM/YYYY HH:mm:ss",
-        ),
+      sorter: (a, b) => new Date(a.fecha) - new Date(b.fecha),
+      render: (value) => dayjs(value).format("DD/MM/YYYY HH:mm:ss"),
     },
     {
       title: "Código",
@@ -133,11 +104,7 @@ export default function MovimientosStockPanel({
       title: "Tipo",
       dataIndex: "tipo",
       width: 220,
-      render: (tipo) => (
-        <Tag color={tipoColor[tipo]}>
-          {tipo}
-        </Tag>
-      ),
+      render: (tipo) => <Tag color={tipoColor[tipo]}>{tipo}</Tag>,
     },
     {
       title: "Cantidad",
@@ -148,10 +115,7 @@ export default function MovimientosStockPanel({
         <span
           style={{
             fontWeight: 600,
-            color:
-              Number(value) >= 0
-                ? "#389e0d"
-                : "#cf1322",
+            color: Number(value) >= 0 ? "#389e0d" : "#cf1322",
           }}
         >
           {Number(value).toFixed(2)}
@@ -208,47 +172,32 @@ export default function MovimientosStockPanel({
 
   return (
     <>
-      <Space
-        direction="vertical"
-        size="middle"
-        style={{ width: "100%" }}
-      >
+      <Space direction="vertical" size="middle" style={{ width: "100%" }}>
         <Row gutter={16}>
           <Col span={6}>
             <Card>
               <Statistic
                 title="Movimientos Hoy"
-                value={
-                  resumen.movimientosHoy
-                }
+                value={resumen.movimientosHoy}
               />
             </Card>
           </Col>
 
           <Col span={6}>
             <Card>
-              <Statistic
-                title="Entradas"
-                value={resumen.entradasHoy}
-              />
+              <Statistic title="Entradas" value={resumen.entradasHoy} />
             </Card>
           </Col>
 
           <Col span={6}>
             <Card>
-              <Statistic
-                title="Salidas"
-                value={resumen.salidasHoy}
-              />
+              <Statistic title="Salidas" value={resumen.salidasHoy} />
             </Card>
           </Col>
 
           <Col span={6}>
             <Card>
-              <Statistic
-                title="Ajustes"
-                value={resumen.ajustesHoy}
-              />
+              <Statistic title="Ajustes" value={resumen.ajustesHoy} />
             </Card>
           </Col>
         </Row>
@@ -273,9 +222,7 @@ export default function MovimientosStockPanel({
                   width: 250,
                 }}
                 placeholder="Tipo"
-                options={Object.keys(
-                  tipoColor,
-                ).map((tipo) => ({
+                options={Object.keys(tipoColor).map((tipo) => ({
                   value: tipo,
                   label: tipo,
                 }))}
@@ -295,8 +242,7 @@ export default function MovimientosStockPanel({
                 onChange={(e) =>
                   setFiltros({
                     ...filtros,
-                    codigo:
-                      e.target.value,
+                    codigo: e.target.value,
                   })
                 }
               />
@@ -309,8 +255,7 @@ export default function MovimientosStockPanel({
                 onChange={(e) =>
                   setFiltros({
                     ...filtros,
-                    referencia:
-                      e.target.value,
+                    referencia: e.target.value,
                   })
                 }
               />
@@ -320,21 +265,14 @@ export default function MovimientosStockPanel({
               <Button
                 type="primary"
                 icon={<SearchOutlined />}
-                onClick={() =>
-                  onBuscar?.(filtros)
-                }
+                onClick={() => onBuscar?.(filtros)}
               >
                 Buscar
               </Button>
             </Col>
 
             <Col>
-              <Button
-                icon={
-                  <ReloadOutlined />
-                }
-                onClick={onRecargar}
-              >
+              <Button icon={<ReloadOutlined />} onClick={onRecargar}>
                 Recargar
               </Button>
             </Col>
@@ -346,19 +284,16 @@ export default function MovimientosStockPanel({
           loading={loading}
           columns={columns}
           dataSource={data}
-          scroll={{
-            x: 1700,
-          }}
           pagination={{
-            pageSize: 50,
+            current: pagination.current,
+            pageSize: pagination.pageSize,
+            total: pagination.total,
             showSizeChanger: true,
-            showTotal: (total) =>
-              `${total} registros`,
+            showTotal: (total) => `${total} registros`,
           }}
-          onRow={(record) => ({
-            onDoubleClick: () =>
-              abrirDetalle(record),
-          })}
+          onChange={(pager) => {
+            onBuscar(filtros, pager.current, pager.pageSize);
+          }}
         />
       </Space>
 
@@ -367,53 +302,29 @@ export default function MovimientosStockPanel({
         open={detalleVisible}
         width={900}
         footer={null}
-        onCancel={() =>
-          setDetalleVisible(false)
-        }
+        onCancel={() => setDetalleVisible(false)}
       >
         {movimientoSeleccionado && (
-          <Space
-            direction="vertical"
-            style={{ width: "100%" }}
-          >
-            <Descriptions
-              bordered
-              size="small"
-              column={2}
-            >
+          <Space direction="vertical" style={{ width: "100%" }}>
+            <Descriptions bordered size="small" column={2}>
               <Descriptions.Item label="ID Movimiento">
-                {
-                  movimientoSeleccionado.idmovimiento
-                }
+                {movimientoSeleccionado.idmovimiento}
               </Descriptions.Item>
 
               <Descriptions.Item label="Fecha">
-                {dayjs(
-                  movimientoSeleccionado.fecha,
-                ).format(
+                {dayjs(movimientoSeleccionado.fecha).format(
                   "DD/MM/YYYY HH:mm:ss",
                 )}
               </Descriptions.Item>
 
               <Descriptions.Item label="Tipo">
-                <Tag
-                  color={
-                    tipoColor[
-                      movimientoSeleccionado
-                        .tipo
-                    ]
-                  }
-                >
-                  {
-                    movimientoSeleccionado.tipo
-                  }
+                <Tag color={tipoColor[movimientoSeleccionado.tipo]}>
+                  {movimientoSeleccionado.tipo}
                 </Tag>
               </Descriptions.Item>
 
               <Descriptions.Item label="Producto">
-                {
-                  movimientoSeleccionado.codigo_idcodigo
-                }
+                {movimientoSeleccionado.codigo_idcodigo}
               </Descriptions.Item>
 
               <Descriptions.Item label="Cantidad">
@@ -421,16 +332,12 @@ export default function MovimientosStockPanel({
                   strong
                   style={{
                     color:
-                      Number(
-                        movimientoSeleccionado.cantidad,
-                      ) >= 0
+                      Number(movimientoSeleccionado.cantidad) >= 0
                         ? "#389e0d"
                         : "#cf1322",
                   }}
                 >
-                  {Number(
-                    movimientoSeleccionado.cantidad,
-                  ).toFixed(2)}
+                  {Number(movimientoSeleccionado.cantidad).toFixed(2)}
                 </Typography.Text>
               </Descriptions.Item>
 
@@ -446,33 +353,23 @@ export default function MovimientosStockPanel({
               </Descriptions.Item>
 
               <Descriptions.Item label="Stock anterior">
-                {Number(
-                  movimientoSeleccionado.stock_anterior,
-                ).toFixed(2)}
+                {Number(movimientoSeleccionado.stock_anterior).toFixed(2)}
               </Descriptions.Item>
 
               <Descriptions.Item label="Stock nuevo">
-                {Number(
-                  movimientoSeleccionado.stock_nuevo,
-                ).toFixed(2)}
+                {Number(movimientoSeleccionado.stock_nuevo).toFixed(2)}
               </Descriptions.Item>
 
               <Descriptions.Item label="Referencia tabla">
-                {movimientoSeleccionado.referencia_tabla ||
-                  "-"}
+                {movimientoSeleccionado.referencia_tabla || "-"}
               </Descriptions.Item>
 
               <Descriptions.Item label="Referencia ID">
-                {movimientoSeleccionado.referencia_id ||
-                  "-"}
+                {movimientoSeleccionado.referencia_id || "-"}
               </Descriptions.Item>
 
-              <Descriptions.Item
-                label="Observaciones"
-                span={2}
-              >
-                {movimientoSeleccionado.observaciones ||
-                  "-"}
+              <Descriptions.Item label="Observaciones" span={2}>
+                {movimientoSeleccionado.observaciones || "-"}
               </Descriptions.Item>
             </Descriptions>
 
