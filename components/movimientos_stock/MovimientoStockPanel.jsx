@@ -20,6 +20,7 @@ import {
 } from "antd";
 
 import { ReloadOutlined, SearchOutlined } from "@ant-design/icons";
+import DetalleCodigo from "../forms/deposito/DetalleCodigo";
 
 const { RangePicker } = DatePicker;
 
@@ -97,7 +98,7 @@ export default function MovimientosStockPanel({
     },
     {
       title: "Código",
-      dataIndex: "codigo_idcodigo",
+      dataIndex: "codigo_producto",
       width: 120,
     },
     {
@@ -136,12 +137,12 @@ export default function MovimientosStockPanel({
     },
     {
       title: "Usuario",
-      dataIndex: "usuario_nombre",
+      dataIndex: "usuario",
       width: 180,
     },
     {
       title: "Sucursal",
-      dataIndex: "sucursal_nombre",
+      dataIndex: "sucursal",
       width: 180,
     },
     {
@@ -280,6 +281,8 @@ export default function MovimientosStockPanel({
         </Card>
 
         <Table
+          size="small"
+          scroll={{y: 600}}
           rowKey="idmovimiento"
           loading={loading}
           columns={columns}
@@ -303,6 +306,7 @@ export default function MovimientosStockPanel({
         width={900}
         footer={null}
         onCancel={() => setDetalleVisible(false)}
+        destroyOnClose
       >
         {movimientoSeleccionado && (
           <Space direction="vertical" style={{ width: "100%" }}>
@@ -324,7 +328,7 @@ export default function MovimientosStockPanel({
               </Descriptions.Item>
 
               <Descriptions.Item label="Producto">
-                {movimientoSeleccionado.codigo_idcodigo}
+               <DetalleCodigo size="small" idcodigo={movimientoSeleccionado.codigo_idcodigo} ocultarStockSucursales={true} ocultarEnviosCodigos={true} ocultarImagenes={true} />
               </Descriptions.Item>
 
               <Descriptions.Item label="Cantidad">
@@ -342,12 +346,12 @@ export default function MovimientosStockPanel({
               </Descriptions.Item>
 
               <Descriptions.Item label="Sucursal">
-                {movimientoSeleccionado.sucursal_nombre ||
+                {movimientoSeleccionado.sucursal ||
                   movimientoSeleccionado.sucursal_idsucursal}
               </Descriptions.Item>
 
               <Descriptions.Item label="Usuario">
-                {movimientoSeleccionado.usuario_nombre ||
+                {movimientoSeleccionado.usuario ||
                   movimientoSeleccionado.usuario_idusuario ||
                   "-"}
               </Descriptions.Item>

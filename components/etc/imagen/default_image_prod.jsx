@@ -1,6 +1,7 @@
 import { uploads_url } from "@/src/config";
 
 import { get } from "@/src/urls";
+import { FileOutlined } from "@ant-design/icons";
 import { Image } from "antd";
 import { useEffect, useState } from "react";
 
@@ -24,20 +25,25 @@ const DefaultImageProduct = (props) => {
           return;
         }
 
-        if (response.data == null) {
+        setImg(null);
+        
+        if (!response.data) {
+          
           return;
         }
-
+        
         if (response.data.length < 1) {
           return;
         }
 
         setImg((_) => ({ src: uploads_url + response.data[0]?.fname }));
+
+        
       });
   };
 
   return img == null ? (
-    <></>
+    <><FileOutlined /> Sin Foto</>
   ) : (
     <>
       <Image

@@ -24,8 +24,8 @@ const DetalleCodigoHeader = ({ idcodigo, size, hideImage, hidePrice }) => {
       <div>
         <Row gutter={8} style={{ backgroundColor:"#f1f1f1ff", borderRadius:size == 'small' ? '6px' : '16px', padding:"6px", maxWidth:"900px"}}>
           { hideImage ? <> </> :
-          <Col style={{ width: "232px", paddingLeft:"16px", border:"1px solid #a3a3a3ff", margin:"4px", backgroundColor:"white", borderRadius:"8px" }}>
-            <DefaultImageProduct idproduct={idcodigo} width="200px"/>
+          <Col style={{ width: size == 'small' ? "96px" : "232px", paddingLeft: size==='small' ? "8px" : "16px", border:"1px solid #a3a3a3ff", margin:"4px", backgroundColor:"white", borderRadius:"8px" }}>
+            <DefaultImageProduct idproduct={idcodigo} width={size == 'small' ? '80px' : '200px'}/>
           </Col>
           }
           <Col style={{ width: "60%", padding:size == 'small' ? '6px' : '16px' }}>

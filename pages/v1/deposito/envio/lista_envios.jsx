@@ -3,6 +3,7 @@ import ExportToCSV from "@/components/ExportToCSV";
 import PrinterWrapper from "@/components/PrinterWrapper";
 import CodigosDeBarraEnvio from "@/components/informes/CodigosDeBarra";
 import InformeEnvio from "@/components/informes/InformeEnvio";
+import globals from "@/src/globals";
 import { get } from "@/src/urls";
 
 import { Table, Button, Tag, Row, Col, Card, Input } from "antd";
@@ -54,7 +55,7 @@ export default function  ListaEnvios(props){
         {
             return
         }
-        fetch(get.anular_envio + idvenvio)
+        fetch(get.anular_envio + idvenvio + "/" + globals.obtenerUID())
         .then(r=>r.json())
         .then((response)=>{
             setUpdate(!update)
