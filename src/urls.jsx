@@ -686,6 +686,10 @@ const get = {
 
   //movimiento stock
   lista_movimiento_stock: remote_base_url + "movimiento_stock/listar",
+
+  marcar_operacion_movil_cancelado: remote_base_url + "movil/marcar_cancelada/",
+
+  marcar_operacion_movil_finalizado: remote_base_url + "movil/marcar_terminado/",
 };
 
 module.exports = {

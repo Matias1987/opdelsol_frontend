@@ -1,9 +1,13 @@
 import OperacionesMovilPendientes from "@/components/forms/ventas/common/OperacionesMovilPendientes";
 import OperacionesMovilTable from "@/components/forms/ventas/common/OperacionesMovilTable";
 import LayoutVentasV2 from "@/components/layout/layout_ventas_v2";
+import fetchConRetryYTimeout from "@/src/helpers/get_helper";
+import { get } from "@/src/urls";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 export default function Index() {
   const router = useRouter();
+  const [reload, setReload] = useState(false);
   /*const _test = [
     {
       id: 1,
@@ -70,6 +74,14 @@ export default function Index() {
         onContinuar={(record) => {
           router.push(`/v1/ventas/VentaM?id=${record.id}`);
         }}
+        onCancelar={async (recordId) => {
+          await fetchConRetryYTimeout(
+            get.marcar_operacion_movil_cancelado + recordId,
+            {},
+          );
+          setReload(!reload);
+        }}
+        reload={reload}
       />
     </>
   );

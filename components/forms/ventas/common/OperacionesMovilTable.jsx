@@ -2,8 +2,10 @@ import React, { useMemo, useState } from "react";
 import { Table, Tag, Button, Space, Input, Select, Card } from "antd";
 import { SearchOutlined, EyeOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useOperationDraft } from "@/src/hooks/useOperationDraft";
+import fetchConRetryYTimeout from "@/src/helpers/get_helper";
+import { get } from "@/src/urls";
 const { Option } = Select;
-export default function OperacionesMovilTable({ data = [], onContinuar }) {
+export default function OperacionesMovilTable({ data = [], onContinuar, onCancelar }) {
   
     const { saveDraft, removeDraft, filterPending } = useOperationDraft();
 
@@ -98,9 +100,10 @@ export default function OperacionesMovilTable({ data = [], onContinuar }) {
           type="link"
           danger
           icon={<DeleteOutlined />}
-          onClick={(e) => {
+          onClick={async (e) => {
             e.stopPropagation();
             removeDraft(record.id);
+            onCancelar(record.id);
           }}
         ></Button>
       ),

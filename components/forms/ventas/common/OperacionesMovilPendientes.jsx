@@ -5,17 +5,21 @@ import OperacionesMovilTable from "./OperacionesMovilTable";
 import fetchConRetryYTimeout from "@/src/helpers/get_helper";
 import { get } from "@/src/urls";
 const REFRESH_INTERVAL = 30000;
-export default function OperacionesMovilPendientes({ onContinuar }) {
+export default function OperacionesMovilPendientes({
+  onContinuar,
+  onCancelar,
+  reload
+}) {
   const [loading, setLoading] = useState(false);
   const [operaciones, setOperaciones] = useState([]);
   const [ultimaActualizacion, setUltimaActualizacion] = useState(null);
   const cargarOperaciones = useCallback(async () => {
     try {
       setLoading(true);
-      const  {data} = await fetchConRetryYTimeout(
-        get.lista_operaciones_movil //+ "?estado=PENDIENTE",
+      const { data } = await fetchConRetryYTimeout(
+        get.lista_operaciones_movil + "?estado=PENDIENTE",
       );
-     // alert(JSON.stringify(data))
+      // alert(JSON.stringify(data))
       setOperaciones(data);
       setUltimaActualizacion(new Date());
     } catch (error) {
@@ -27,7 +31,7 @@ export default function OperacionesMovilPendientes({ onContinuar }) {
   }, []);
   useEffect(() => {
     cargarOperaciones();
-  }, [cargarOperaciones]);
+  }, [cargarOperaciones, reload]);
   useEffect(() => {
     const interval = setInterval(() => {
       cargarOperaciones();
@@ -58,6 +62,7 @@ export default function OperacionesMovilPendientes({ onContinuar }) {
         data={operaciones}
         loading={loading}
         onContinuar={onContinuar}
+        onCancelar={onCancelar}
       />
     </Card>
   );

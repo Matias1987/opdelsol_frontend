@@ -17,7 +17,7 @@ import {
 } from "antd";
 import { useEffect, useMemo, useRef, useState } from "react";
 import SelectVendedor from "@/components/usuario/vendedor/SelectVendedor";
-import { post, public_urls } from "@/src/urls";
+import { get, post, public_urls } from "@/src/urls";
 import { post_method } from "@/src/helpers/post_helper";
 import PlusCircleOutlined from "@ant-design/icons/PlusCircleOutlined";
 import SaveFilled from "@ant-design/icons/SaveFilled";
@@ -49,8 +49,11 @@ import {
 } from "@ant-design/icons";
 import { useDniLookup } from "@/src/hooks/useDniLookup";
 import ClienteFormV3 from "@/components/cliente/ClienteFormV3";
+import fetchConRetryYTimeout from "@/src/helpers/get_helper";
 
 const { useBreakpoint } = Grid;
+
+import { useRouter } from "next/navigation";
 //import useStorage from "@/useStorage";
 
 /* leer: https://refine.dev/blog/common-usestate-mistakes-and-how-to-avoid/ */
@@ -68,6 +71,7 @@ const VentaMultipleMinorista = ({
   draft,
 }) => {
   const date = new Date();
+  const router = useRouter();
   const [btnEnabled, setBtnEnabled] = useState(true);
   const [activeKey, setActiveKey] = useState("1");
   const [defaultValues, setDefaultValues] = useState("");
@@ -94,10 +98,10 @@ const VentaMultipleMinorista = ({
     fechaRetiro:
       ignore_fecha_retiro || false
         ? date.getDate() +
-        "-" +
-        (date.getMonth() + 1) +
-        "-" +
-        date.getFullYear()
+          "-" +
+          (date.getMonth() + 1) +
+          "-" +
+          date.getFullYear()
         : null,
     horaRetiro: null,
     comentarios: "",
@@ -120,6 +124,7 @@ const VentaMultipleMinorista = ({
   const [firstLoad, setFirstLoad] = useState(true);
   const [pendingClienteData, setPendingClienteData] = useState(null);
   const [popupAddClienteOpen, setPopupAddClienteOpen] = useState(false);
+  const [localDraftId, setLocalDraftId] = useState(draft?.id || null);
   const screens = useBreakpoint();
 
   const { processScannedDni, isSearching } = useDniLookup({
@@ -555,9 +560,14 @@ const VentaMultipleMinorista = ({
     */
     setFinalV(__v);
 
-    post_method(post.insert.venta, __v, (response) => {
+    post_method(post.insert.venta, __v, async (response) => {
       alert("Venta finalizada correctamente");
-    })
+      await fetchConRetryYTimeout(
+        get.marcar_operacion_movil_cancelado + localDraftId,
+        {},
+      );
+      router.push(`/v1/ventas/`);
+    });
 
     return;
     const idvendedor =
@@ -821,9 +831,11 @@ const VentaMultipleMinorista = ({
           <Row style={{ padding: "6px" }}>
             <Col span="24">
               <ModoPagoV4
-                total={parseFloat(venta.subtotal) -
+                total={
+                  parseFloat(venta.subtotal) -
                   parseFloat(venta.descuento) -
-                  parseFloat(venta.descuentoMutual)}
+                  parseFloat(venta.descuentoMutual)
+                }
                 callback={(value) => {
                   onChange("mp", value);
                 }}
@@ -909,7 +921,7 @@ const VentaMultipleMinorista = ({
     },
   ];
 
-  const onChangeCollapse = (key) => { };
+  const onChangeCollapse = (key) => {};
 
   const validar = (v) => {
     const messages = [];
@@ -952,9 +964,9 @@ const VentaMultipleMinorista = ({
       if (t.items.length < 1) {
         messages.push(
           "No se encontraron elementos en el trabajo " +
-          (+i + 1) +
-          "  " +
-          t.tipo,
+            (+i + 1) +
+            "  " +
+            t.tipo,
         );
         break;
       }
