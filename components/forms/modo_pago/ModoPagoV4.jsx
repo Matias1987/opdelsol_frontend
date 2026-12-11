@@ -25,7 +25,18 @@ import { useNetworkStatus } from "@/components/providers/NetworkContext";
  * @param ctacteHidden
  * @param tarjetaHidden
  */
-export default function ModoPagoV4(props) {
+export default function ModoPagoV4({
+  tarjetaHidden,
+  ctacteHidden,
+  chequeHidden,
+  mutualHidden,
+  totalsHidden,
+  total,
+  idventa,
+  callback,
+  mostrarSoloCtaCte,
+
+}) {
   const [efectivoChecked, setEfectivoChecked] = useState(false);
   const [tarjetaChecked, setTarjetaChecked] = useState(false);
   const [tarjeta1Checked, setTarjeta1Checked] = useState(false);
@@ -39,7 +50,7 @@ export default function ModoPagoV4(props) {
   const [mutuales, setMutuales] = useState(null);
   const [mpLoaded, setMPLoaded] = useState(false);
   const [dataCuotas, setDataCuotas] = useState([]);
-  const [total, setTotal] = useState(0);
+  //const [total, setTotal] = useState(0);
   const [dataLoaded, setDataLoaded] = useState(false);
   const [modoPago, setModoPago] = useState({
     efectivo_monto: 0,
@@ -74,7 +85,7 @@ export default function ModoPagoV4(props) {
       .then((response) => {
         callback(response);
       })
-      .catch((_) => {});
+      .catch((_) => { });
   };
 
   const load = (_) => {
@@ -119,16 +130,16 @@ export default function ModoPagoV4(props) {
   };
 
   const prepare_venta = () => {
-    if (typeof props.idventa !== "undefined") {
-      if (props.idventa > 0) {
+    if (typeof idventa !== "undefined") {
+      if (idventa > 0) {
         const _soloCtaCte =
-          typeof props.mostrarSoloCtaCte === "undefined"
+          typeof mostrarSoloCtaCte === "undefined"
             ? false
-            : props.mostrarSoloCtaCte;
-        const __url = props.mostrarSoloCtaCte
+            : mostrarSoloCtaCte;
+        const __url = mostrarSoloCtaCte
           ? get.get_venta_mp_ctacte
           : get.get_venta_mp;
-        fetch(__url + props.idventa)
+        fetch(__url + idventa)
           .then((response) => response.json())
           .then((response) => {
             setMPLoaded(true);
@@ -198,19 +209,19 @@ export default function ModoPagoV4(props) {
                   setTransferenciaChecked(true);
               }
             });
-            setModoPago((t) => {
-              _temp.total = calc_total(_temp);
-              _temp.saldo = (props?.total || 0) - _temp.total;
-              props?.callback?.(_temp);
-              return _temp;
-            });
+            _temp.total = calc_total(_temp);
+            _temp.saldo = (total || 0) - _temp.total;
+            callback?.(_temp);
+
+            setModoPago(_temp);
           })
-          .catch((_) => {});
+          .catch((_) => { });
       }
     }
   };
 
   useEffect(() => {
+    //alert(total)
     if (!isOnline) {
       setDataLoaded(false);
       return;
@@ -219,49 +230,45 @@ export default function ModoPagoV4(props) {
       load();
     } else {
       prepare_venta();
-      if (typeof props === "undefined") {
-        alert("props undefined");
-      }
-      if (typeof props.total === "undefined") {
+      if (typeof total === "undefined") {
         alert("total undefined");
       }
     }
-  }, [dataLoaded, isOnline]);
+  }, [dataLoaded, isOnline, total]);
 
   const onChange = (index, value) => {
-    setModoPago((modoPago) => {
-      const _mp = { ...modoPago, [index]: value };
+    const _mp = { ...modoPago, [index]: value };
 
-      _mp.total = calc_total(_mp);
+    _mp.total = calc_total(_mp);
 
-      _mp.saldo = total - _mp.total;
+    _mp.saldo = total - _mp.total;
 
-      props?.callback?.(_mp);
-      return _mp;
-    });
+    callback?.(_mp);
+
+    setModoPago(_mp);
   };
 
   const onChangeMontoCtaCte = (value) => {
-    setModoPago((modoPago) => {
-      let _total = calc_total({
-        ...modoPago,
-        ctacte_monto: value.length < 0 ? 0 : value,
-        ctacte_cuotas: 0,
-        ctacte_monto_cuotas: 0,
-      });
 
-      const _mp = {
-        ...modoPago,
-        ["ctacte_monto"]: value.length < 1 ? 0 : value,
-        ["ctacte_cuotas"]: 0,
-        ["ctacte_monto_cuotas"]: 0,
-        ["total"]: _total,
-        ["saldo"]: total - _total,
-      };
-
-      props?.callback?.(_mp);
-      return _mp;
+    let _total = calc_total({
+      ...modoPago,
+      ctacte_monto: value.length < 0 ? 0 : value,
+      ctacte_cuotas: 0,
+      ctacte_monto_cuotas: 0,
     });
+
+    const _mp = {
+      ...modoPago,
+      ["ctacte_monto"]: value.length < 1 ? 0 : value,
+      ["ctacte_cuotas"]: 0,
+      ["ctacte_monto_cuotas"]: 0,
+      ["total"]: _total,
+      ["saldo"]: total - _total,
+    };
+
+    callback?.(_mp);
+
+    setModoPago(_mp);
   };
 
   const calc_total = (__mp) =>
@@ -309,7 +316,7 @@ export default function ModoPagoV4(props) {
           </span>
         </Col>
       </Row>
-      <Row gutter={[8, 8]} style={{padding:"8px", backgroundColor:"#ffffe5", borderRadius:"8px" }}>
+      <Row gutter={[8, 8]} style={{ padding: "8px", backgroundColor: "#ffffe5", borderRadius: "8px" }}>
         <Col>
           <Checkbox
             style={checkbox_style}
@@ -329,7 +336,7 @@ export default function ModoPagoV4(props) {
         <Col>
           <Checkbox
             style={checkbox_style}
-            disabled={props.tarjetaHidden}
+            disabled={tarjetaHidden}
             checked={tarjetaChecked}
             onChange={(e) => {
               setTarjetaChecked(!tarjetaChecked);
@@ -346,7 +353,7 @@ export default function ModoPagoV4(props) {
         <Col>
           <Checkbox
             style={checkbox_style}
-            disabled={props.ctacteHidden}
+            disabled={ctacteHidden}
             checked={ctacteChecked}
             onChange={(e) => {
               setCtaCteChecked(!ctacteChecked);
@@ -361,7 +368,7 @@ export default function ModoPagoV4(props) {
         <Col>
           <Checkbox
             style={checkbox_style}
-            disabled={props.chequeHidden}
+            disabled={chequeHidden}
             checked={chequeChecked}
             onChange={(e) => {
               setChequeChecked(!chequeChecked);
@@ -376,7 +383,7 @@ export default function ModoPagoV4(props) {
         <Col>
           <Checkbox
             style={checkbox_style}
-            disabled={props.mutualHidden}
+            disabled={mutualHidden}
             checked={mutualChecked}
             onChange={(e) => {
               setMutualChecked(!mutualChecked);
@@ -651,32 +658,29 @@ export default function ModoPagoV4(props) {
               onChange={(v) => {
                 const _i = dataCuotas.find((r) => +r.cantidad_cuotas == +v);
                 if (_i) {
-                  setModoPago((modoPago) => {
-                    const _monto_cuotas = parseFloat(
-                      (
-                        parseFloat(_i.interes) *
-                        (parseFloat(modoPago.ctacte_monto) / parseFloat(v))
-                      ).toFixed(2),
-                    );
+                  const _monto_cuotas = parseFloat(
+                    (
+                      parseFloat(_i.interes) *
+                      (parseFloat(modoPago.ctacte_monto) / parseFloat(v))
+                    ).toFixed(2),
+                  );
 
-                    let _total = calc_total({
-                      ...modoPago,
-                      ctacte_monto_cuotas: _monto_cuotas,
-                      ctacte_cuotas: v,
-                    });
-
-                    const _mp = {
-                      ...modoPago,
-                      ["ctacte_interes"]: _i.interes,
-                      ["ctacte_cuotas"]: v,
-                      ["ctacte_monto_cuotas"]: _monto_cuotas.toFixed(4),
-                      ["total"]: _total,
-                      ["saldo"]: total - _total,
-                    };
-
-                    props?.callback?.(_mp);
-                    return _mp;
+                  let _total = calc_total({
+                    ...modoPago,
+                    ctacte_monto_cuotas: _monto_cuotas,
+                    ctacte_cuotas: v,
                   });
+
+                  const _mp = {
+                    ...modoPago,
+                    ["ctacte_interes"]: _i.interes,
+                    ["ctacte_cuotas"]: v,
+                    ["ctacte_monto_cuotas"]: _monto_cuotas.toFixed(4),
+                    ["total"]: _total,
+                    ["saldo"]: total - _total,
+                  };
+                  callback?.(_mp);
+                  setModoPago(_mp);
                 }
               }}
             />
@@ -888,7 +892,7 @@ export default function ModoPagoV4(props) {
           </Col>
         </Row>
 
-        {props.totalsHidden ? (
+        {totalsHidden ? (
           <Row>
             <Col span={24}>
               <Flex align="flex-start" justify="end">
@@ -915,7 +919,7 @@ export default function ModoPagoV4(props) {
                 readOnly
                 prefix="Total a Pagar"
                 style={{ color: "red", fontSize: "1.1em", fontWeight: "600" }}
-                value={formatFloat(props.total)}
+                value={formatFloat(total)}
               />
             </Col>
             <Col>
@@ -936,8 +940,8 @@ export default function ModoPagoV4(props) {
                   backgroundColor: "rgba(255, 99, 71, 0.2)",
                 }}
                 value={formatFloat(
-                  (typeof props.total === "undefined" ? 0 : props.total) -
-                    modoPago.total,
+                  (typeof total === "undefined" ? 0 : total) -
+                  modoPago.total,
                 )}
               />
             </Col>

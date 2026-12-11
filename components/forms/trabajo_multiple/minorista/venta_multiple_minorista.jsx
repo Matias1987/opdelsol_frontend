@@ -94,10 +94,10 @@ const VentaMultipleMinorista = ({
     fechaRetiro:
       ignore_fecha_retiro || false
         ? date.getDate() +
-          "-" +
-          (date.getMonth() + 1) +
-          "-" +
-          date.getFullYear()
+        "-" +
+        (date.getMonth() + 1) +
+        "-" +
+        date.getFullYear()
         : null,
     horaRetiro: null,
     comentarios: "",
@@ -555,9 +555,9 @@ const VentaMultipleMinorista = ({
     */
     setFinalV(__v);
 
-     post_method(post.insert.venta,__v,(response)=>{
+    post_method(post.insert.venta, __v, (response) => {
       alert("Venta finalizada correctamente");
-     })
+    })
 
     return;
     const idvendedor =
@@ -821,7 +821,9 @@ const VentaMultipleMinorista = ({
           <Row style={{ padding: "6px" }}>
             <Col span="24">
               <ModoPagoV4
-                total={typeof props !== "undefined" ? props.total : "0"}
+                total={parseFloat(venta.subtotal) -
+                  parseFloat(venta.descuento) -
+                  parseFloat(venta.descuentoMutual)}
                 callback={(value) => {
                   onChange("mp", value);
                 }}
@@ -907,7 +909,7 @@ const VentaMultipleMinorista = ({
     },
   ];
 
-  const onChangeCollapse = (key) => {};
+  const onChangeCollapse = (key) => { };
 
   const validar = (v) => {
     const messages = [];
@@ -950,9 +952,9 @@ const VentaMultipleMinorista = ({
       if (t.items.length < 1) {
         messages.push(
           "No se encontraron elementos en el trabajo " +
-            (+i + 1) +
-            "  " +
-            t.tipo,
+          (+i + 1) +
+          "  " +
+          t.tipo,
         );
         break;
       }
