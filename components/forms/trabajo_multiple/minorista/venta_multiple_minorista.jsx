@@ -36,16 +36,13 @@ import {
 import RecipeScanner from "@/components/etc/RecipeScanner";
 import ProcessIAResponse from "./common/processIAResponse";
 import SelectClienteV3 from "../../../cliente/SelectClienteV3";
-import { setItem } from "localforage";
 import SelectMedicoV2 from "../../ventas/common/SelectMedicoV2";
 import SelectObraSocialV2 from "../../ventas/common/SelectObraSocialV2";
 import {
   ClockCircleOutlined,
   DeleteFilled,
-  DeleteOutlined,
   PlusOutlined,
   ScanOutlined,
-  StarOutlined,
 } from "@ant-design/icons";
 import { useDniLookup } from "@/src/hooks/useDniLookup";
 import ClienteFormV3 from "@/components/cliente/ClienteFormV3";
@@ -54,6 +51,7 @@ import fetchConRetryYTimeout from "@/src/helpers/get_helper";
 const { useBreakpoint } = Grid;
 
 import { useRouter } from "next/navigation";
+import { validarVenta } from "@/src/helpers/validator_venta";
 //import useStorage from "@/useStorage";
 
 /* leer: https://refine.dev/blog/common-usestate-mistakes-and-how-to-avoid/ */
@@ -74,7 +72,6 @@ const VentaMultipleMinorista = ({
   const router = useRouter();
   const [btnEnabled, setBtnEnabled] = useState(true);
   const [activeKey, setActiveKey] = useState("1");
-  const [defaultValues, setDefaultValues] = useState("");
 
   const [modalScanOpen, setModalScanOpen] = useState(false);
   const [scanningTrabajo, setScanningTrabajo] = useState({
@@ -129,7 +126,6 @@ const VentaMultipleMinorista = ({
 
   const { processScannedDni, isSearching } = useDniLookup({
     onClientFound: (client) => {
-      //setPendingClienteData(null);
       setVenta((v) => ({ ...v, fkcliente: client.idcliente }));
     },
     onClientNotFound: (scannedData) => {
@@ -545,19 +541,38 @@ const VentaMultipleMinorista = ({
   };
 
   const finalizar_venta = (e) => {
-    alert(JSON.stringify(trabajos));
+    //alert(JSON.stringify(trabajos));
+    const resp = validarVenta({ ...venta, trabajos: trabajos });
 
-    const __v = format_venta();
-    alert(JSON.stringify(__v));
-    //return;
-    /*
-    const msgs = validar(__v);
-
-    if (msgs.length > 0) {
-      alert(msgs[0]);
+    /**
+     * resp example:
+     * {
+        error: true,
+        detalle: [
+          {
+            campo: "fkcliente",
+            mensaje: "Campo requerido"
+          },
+          ...
+        ]
+      }
+     */
+    if (resp.error) {
+      const firstError = resp.detalle[0];
+      alert(`Error en el campo ${firstError.campo}: ${firstError.mensaje}`);
       return;
     }
-    */
+
+    /**
+     * format venta for retrocompatibility with old backend
+     * this will change in the future...
+     */
+    const __v = format_venta();
+
+    //alert(JSON.stringify(__v));
+
+    //
+
     setFinalV(__v);
 
     post_method(post.insert.venta, __v, async (response) => {
@@ -570,19 +585,6 @@ const VentaMultipleMinorista = ({
     });
 
     return;
-    const idvendedor =
-      cambiar_vendedor == 0 ? +globals.obtenerUID() : venta.fkusuario;
-
-    if (idvendedor < 1) {
-      alert("Seleccione Vendedor");
-      return;
-    }
-    setBtnEnabled(false);
-
-    post_method(post.insert.insert_venta_multiple, __v, (response) => {
-      alert("Datos guardados.");
-      window.location.href = "";
-    });
   };
 
   const row_style = {
@@ -922,64 +924,6 @@ const VentaMultipleMinorista = ({
   ];
 
   const onChangeCollapse = (key) => {};
-
-  const validar = (v) => {
-    const messages = [];
-
-    const validar_stock = (op) => {
-      if (+op.idcodigo < 0) {
-        messages.push("Seleccione codigo");
-        return;
-      }
-    };
-
-    const validar_lab = (op) => {
-      if (+op.idcodigo < 0) {
-        messages.push("Seleccione base");
-        return;
-      }
-      if (+op.iddisenio < 0) {
-        messages.push("Seleccione diseño");
-        return;
-      }
-
-      if ("" == op.esf.toString()) {
-        messages.push("Indique valor esf");
-      }
-      if ("" == op.cil.toString()) {
-        messages.push("Indique valor cil");
-      }
-      if ("" == op.eje.toString()) {
-        messages.push("Indique valor eje");
-      }
-    };
-
-    if ((v?.trabajos?.length ?? 0) < 1) {
-      messages.push("No se encontraron trabajos.");
-      return;
-    }
-
-    for (let i = 0; i < v.trabajos.length; i++) {
-      const t = v.trabajos[i];
-      if (t.items.length < 1) {
-        messages.push(
-          "No se encontraron elementos en el trabajo " +
-            (+i + 1) +
-            "  " +
-            t.tipo,
-        );
-        break;
-      }
-
-      if (t.tipo == "stock") {
-        t.items.forEach((i) => validar_stock(i));
-      } else {
-        t.items.forEach((i) => validar_lab(i));
-      }
-    }
-
-    return messages;
-  };
 
   const setVentaLStorage = (_v) => {
     //setItem("last_op", JSON.stringify(_v));
