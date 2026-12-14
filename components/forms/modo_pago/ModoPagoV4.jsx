@@ -35,7 +35,6 @@ export default function ModoPagoV4({
   idventa,
   callback,
   mostrarSoloCtaCte,
-
 }) {
   const [efectivoChecked, setEfectivoChecked] = useState(false);
   const [tarjetaChecked, setTarjetaChecked] = useState(false);
@@ -53,28 +52,45 @@ export default function ModoPagoV4({
   //const [total, setTotal] = useState(0);
   const [dataLoaded, setDataLoaded] = useState(false);
   const [modoPago, setModoPago] = useState({
+    
+    //required only if efectivoChecked
     efectivo_monto: 0,
+
+    //required only if tarjetaChecked
     tarjeta_monto: 0,
     tarjeta_tarjeta: 0,
     fk_tarjeta: null,
     tarjeta_nro: "0",
-    fk_banco: null,
-    ctacte_monto: 0,
-    ctacte_cuotas: 0,
-    ctacte_monto_cuotas: 0,
-    ctacte_interes: 1,
-    cheque_monto: 0,
-    mutual_monto: 0,
-    fk_mutual: null,
-    total: 0,
-    saldo: 0,
-    mercadopago_monto: 0,
-    transferencia_monto: 0,
-    fk_banco_transferencia: null,
+
+    //required only if tarjeta1Checked
     tarjeta1_monto: 0,
     tarjeta1_tarjeta: 0,
     fk_tarjeta1: null,
     tarjeta1_nro: "0",
+
+    //required only if ctacteChecked
+    ctacte_monto: 0,
+    ctacte_cuotas: 0,
+    ctacte_monto_cuotas: 0,
+    ctacte_interes: 1,
+
+    //required only if chequeChecked
+    fk_banco: null,
+    cheque_monto: 0,
+
+    //required only if mutualChecked
+    mutual_monto: 0,
+    fk_mutual: null,
+
+    //required only if mercadopagoChecked
+    mercadopago_monto: 0,
+
+    //required only if transferenciaChecked
+    transferencia_monto: 0,
+    fk_banco_transferencia: null,
+
+    total: 0,
+    saldo: 0,
   });
 
   const { isOnline } = useNetworkStatus();
@@ -85,7 +101,7 @@ export default function ModoPagoV4({
       .then((response) => {
         callback(response);
       })
-      .catch((_) => { });
+      .catch((_) => {});
   };
 
   const load = (_) => {
@@ -133,9 +149,7 @@ export default function ModoPagoV4({
     if (typeof idventa !== "undefined") {
       if (idventa > 0) {
         const _soloCtaCte =
-          typeof mostrarSoloCtaCte === "undefined"
-            ? false
-            : mostrarSoloCtaCte;
+          typeof mostrarSoloCtaCte === "undefined" ? false : mostrarSoloCtaCte;
         const __url = mostrarSoloCtaCte
           ? get.get_venta_mp_ctacte
           : get.get_venta_mp;
@@ -215,7 +229,7 @@ export default function ModoPagoV4({
 
             setModoPago(_temp);
           })
-          .catch((_) => { });
+          .catch((_) => {});
       }
     }
   };
@@ -249,7 +263,6 @@ export default function ModoPagoV4({
   };
 
   const onChangeMontoCtaCte = (value) => {
-
     let _total = calc_total({
       ...modoPago,
       ctacte_monto: value.length < 0 ? 0 : value,
@@ -316,7 +329,14 @@ export default function ModoPagoV4({
           </span>
         </Col>
       </Row>
-      <Row gutter={[8, 8]} style={{ padding: "8px", backgroundColor: "#ffffe5", borderRadius: "8px" }}>
+      <Row
+        gutter={[8, 8]}
+        style={{
+          padding: "8px",
+          backgroundColor: "#ffffe5",
+          borderRadius: "8px",
+        }}
+      >
         <Col>
           <Checkbox
             style={checkbox_style}
@@ -460,7 +480,7 @@ export default function ModoPagoV4({
           style={{
             ...mp_row_style,
             display: tarjetaChecked ? "flex" : "none",
-            backgroundColor: "#ffcdcd"
+            backgroundColor: "#ffcdcd",
           }}
         >
           <Col>
@@ -541,7 +561,7 @@ export default function ModoPagoV4({
           style={{
             ...mp_row_style,
             display: tarjeta1Checked ? "flex" : "none",
-            backgroundColor: "#ffefcd"
+            backgroundColor: "#ffefcd",
           }}
         >
           <Col>
@@ -621,7 +641,7 @@ export default function ModoPagoV4({
           style={{
             ...mp_row_style,
             display: ctacteChecked ? "flex" : "none",
-            backgroundColor: "#fff8cd"
+            backgroundColor: "#fff8cd",
           }}
         >
           <Col>
@@ -710,7 +730,7 @@ export default function ModoPagoV4({
           style={{
             ...mp_row_style,
             display: chequeChecked ? "flex" : "none",
-            backgroundColor: "#e8ffcd"
+            backgroundColor: "#e8ffcd",
           }}
         >
           <Col>
@@ -763,7 +783,7 @@ export default function ModoPagoV4({
           style={{
             ...mp_row_style,
             display: mutualChecked ? "flex" : "none",
-            backgroundColor: "#cdf3ff"
+            backgroundColor: "#cdf3ff",
           }}
         >
           <Col>
@@ -815,7 +835,7 @@ export default function ModoPagoV4({
           style={{
             ...mp_row_style,
             display: mercadopagoChecked ? "flex" : "none",
-            backgroundColor: "#cde1ff"
+            backgroundColor: "#cde1ff",
           }}
         >
           <Col>
@@ -842,7 +862,7 @@ export default function ModoPagoV4({
           style={{
             ...mp_row_style,
             display: transferenciaChecked ? "flex" : "none",
-            backgroundColor: "#e9cdff"
+            backgroundColor: "#e9cdff",
           }}
         >
           <Col>
@@ -940,8 +960,7 @@ export default function ModoPagoV4({
                   backgroundColor: "rgba(255, 99, 71, 0.2)",
                 }}
                 value={formatFloat(
-                  (typeof total === "undefined" ? 0 : total) -
-                  modoPago.total,
+                  (typeof total === "undefined" ? 0 : total) - modoPago.total,
                 )}
               />
             </Col>

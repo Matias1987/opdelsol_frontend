@@ -122,6 +122,7 @@ const VentaMultipleMinorista = ({
   const [pendingClienteData, setPendingClienteData] = useState(null);
   const [popupAddClienteOpen, setPopupAddClienteOpen] = useState(false);
   const [localDraftId, setLocalDraftId] = useState(draft?.id || null);
+  const [modoPago, setModoPago] = useState(null);
   const screens = useBreakpoint();
 
   const { processScannedDni, isSearching } = useDniLookup({
@@ -435,6 +436,7 @@ const VentaMultipleMinorista = ({
         ...venta,
         productos: parse_for_backcmp(trabajos[0]),
         tipo: _tipo_id,
+        mp: modoPago,
       };
     }
 
@@ -560,6 +562,15 @@ const VentaMultipleMinorista = ({
     if (resp.error) {
       const firstError = resp.detalle[0];
       alert(`Error en el campo ${firstError.campo}: ${firstError.mensaje}`);
+      return;
+    }
+
+    //validad modo de pago
+    const { valido, errores } = validar_modo_pago_v2(modoPago, venta.total);
+
+    if (!valido) {
+      alert("Error en el modo de pago:");
+      errores.forEach((error) => alert(error));
       return;
     }
 
@@ -839,7 +850,7 @@ const VentaMultipleMinorista = ({
                   parseFloat(venta.descuentoMutual)
                 }
                 callback={(value) => {
-                  onChange("mp", value);
+                  setModoPago(value);
                 }}
                 tarjetaHidden={false}
                 ctacteHidden={false}

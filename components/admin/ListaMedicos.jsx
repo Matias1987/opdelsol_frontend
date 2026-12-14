@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import AgregarMedicoForm from "./agregarMedico";
 import { get, post } from "@/src/urls";
 import PlusOutlined from "@ant-design/icons/PlusOutlined";
-import post_method from "@/src/helpers/post_helper";
+import { post_method } from "@/src/helpers/post_helper";
 
 const ListaMedicos = () => {
   const [data, setData] = useState([]);

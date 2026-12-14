@@ -374,6 +374,8 @@ const post = {
     insert_venta_multiple: remote_base_url + "tm/",
     insert_pedido: remote_base_url + "pedidos/",
     comentario_cliente: remote_base_url + "opinion/add/",
+    agregar_acreditacion: remote_base_url + "acreditacion/create",
+
   },
   update: {
     optica: remote_base_url + "op/mod/",
@@ -690,6 +692,10 @@ const get = {
   marcar_operacion_movil_cancelado: remote_base_url + "movil/marcar_cancelada/",
 
   marcar_operacion_movil_finalizado: remote_base_url + "movil/marcar_terminado/",
+
+  listado_acreditaciones: remote_base_url + "acreditacion/listar",
+
+  listado_acreditaciones: remote_base_url + "acreditacion/",
 };
 
 module.exports = {
