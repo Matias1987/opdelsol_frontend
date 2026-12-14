@@ -142,9 +142,13 @@ export default function AcreditacionesPage() {
     }
   };
 
+  const mesActual = dayjs().format("YYYY-MM");
+
   const mesesDisponibles = [
+    mesActual,
     ...new Set(data.map((item) => dayjs(item.fecha).format("YYYY-MM"))),
   ]
+    .filter((value, index, array) => array.indexOf(value) === index)
     .sort()
     .reverse();
 
@@ -251,7 +255,6 @@ export default function AcreditacionesPage() {
           </Space>
         }
       >
-
         <Row
           gutter={16}
           style={{
