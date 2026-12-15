@@ -20,15 +20,21 @@ import {
 
 import { EditOutlined, EyeOutlined, PlusOutlined } from "@ant-design/icons";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import dayjs from "dayjs";
 import "dayjs/locale/es";
+import { post_method } from "@/src/helpers/post_helper";
+import { get, post } from "@/src/urls";
+import fetchConRetryYTimeout from "@/src/helpers/get_helper";
 
+import { v4 as uuidv4 } from "uuid";
 const { TextArea } = Input;
 
 export default function AcreditacionesPage() {
   const [form] = Form.useForm();
+
+  const postIdRef = useRef(uuidv4());
 
   const [loading, setLoading] = useState(false);
 
@@ -60,6 +66,17 @@ export default function AcreditacionesPage() {
       setCuentas([]);
       setTarjetas([]);
       setObrasSociales([]);
+      const ctas = await fetchConRetryYTimeout(get.obtener_cuenta_bancarias);
+
+      setCuentas(ctas.data);
+
+      //alert(JSON.stringify(ctas));
+
+      const tarjetas = await fetchConRetryYTimeout(get.lista_tarjetas);
+
+      setTarjetas(tarjetas.data);
+
+      //alert(JSON.stringify(tarjetas));
     } catch (error) {
       console.error(error);
     }
@@ -69,18 +86,13 @@ export default function AcreditacionesPage() {
     try {
       setLoading(true);
 
-      /*
-            const response = await fetch(
-                '/api/v1/acreditacion/listar'
-            );
+      const response = await fetchConRetryYTimeout(get.listado_acreditaciones);
 
-            const json =
-                await response.json();
-
-            setData(json.data);
-            */
-
-      setData([]);
+      alert(JSON.stringify(response));
+      
+      setLoading(false);
+      //to do from here
+      setData(response.data)
     } catch (error) {
       console.error(error);
 
@@ -122,15 +134,16 @@ export default function AcreditacionesPage() {
     try {
       const values = await form.validateFields();
 
-      /*
-            await fetch(
-                '/api/v1/acreditacion',
-                {
-                    method: 'POST',
-                    body: JSON.stringify(values),
-                }
-            );
-            */
+      //alert(JSON.stringify(values));
+      //return;
+      post_method(
+        post.insert.agregar_acreditacion,
+        { ...values, uid: postIdRef.current },
+        (response) => {
+          postIdRef.current = uuidv4();
+          alert("Datos guardados.");
+        },
+      );
 
       message.success("Acreditación guardada");
 

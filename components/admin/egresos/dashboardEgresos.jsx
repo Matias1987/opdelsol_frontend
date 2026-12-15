@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import dayjs from "dayjs";
 import "dayjs/locale/es";
 
@@ -21,44 +21,33 @@ import {
 } from "antd";
 
 import { PlusOutlined, DownloadOutlined } from "@ant-design/icons";
+import fetchConRetryYTimeout from "@/src/helpers/get_helper";
+import { get } from "@/src/urls";
 
 const { Title } = Typography;
 
 export default function EgresosView() {
   const [mes, setMes] = useState(dayjs().format("YYYY-MM"));
   const [openEgresoModal, setOpenEgresoModal] = useState(false);
-
+  const [egresos, setEgresos] = useState([]);
   const [form] = Form.useForm();
-  const egresos = [
-    {
-      id: 1,
-      monto: 1000,
-      fk_motivo: 1,
-      motivo: "ALQUILER",
-      fecha: "2026-12-01",
-    },
-    {
-      id: 2,
-      monto: 3000,
-      fk_motivo: 1,
-      motivo: "ALQUILER",
-      fecha: "2026-12-05",
-    },
-    {
-      id: 3,
-      monto: 500,
-      fk_motivo: 2,
-      motivo: "SERVICIOS",
-      fecha: "2026-12-07",
-    },
-    {
-      id: 4,
-      monto: 1500,
-      fk_motivo: 3,
-      motivo: "SUELDOS",
-      fecha: "2026-12-10",
-    },
-  ];
+  const [motivos, setMotivos] = useState([]);
+
+  const load = async () => {
+    const response = await fetchConRetryYTimeout(get.conceptos_gasto);
+    //alert(JSON.stringify(response));
+    setMotivos(
+      response.data.map((m) => ({
+        value: m.idconcepto_gasto,
+        label: m.nombre,
+      })),
+    );
+
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
 
   const mesesDisponibles = useMemo(() => {
     return [
@@ -102,6 +91,15 @@ export default function EgresosView() {
       total: grupo.items.reduce((acc, item) => acc + Number(item.monto), 0),
     }));
   }, [grupos]);
+
+  const handleGuardar = async () => {
+    try {
+      const values = await form.validateFields();
+      alert(JSON.stringify(values));
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const columns = [
     {
@@ -189,8 +187,10 @@ export default function EgresosView() {
 
   return (
     <>
-    <Card title="Administración de Egresos" extra={
-      <Space>
+      <Card
+        title="Administración de Egresos"
+        extra={
+          <Space>
             <Select
               style={{ width: 220 }}
               value={mes}
@@ -211,68 +211,69 @@ export default function EgresosView() {
               Nuevo Egreso
             </Button>
           </Space>
-    }>
-      <Row
-        justify="space-between"
-        align="middle"
-        style={{
-          marginBottom: 24,
-        }}
+        }
       >
+        <Row
+          justify="space-between"
+          align="middle"
+          style={{
+            marginBottom: 24,
+          }}
+        >
+          <Col></Col>
+        </Row>
 
-        <Col>
-          
-        </Col>
-      </Row>
+        <Row
+          gutter={16}
+          style={{
+            marginBottom: 24,
+          }}
+        >
+          <Col span={8}>
+            <Card>
+              <Statistic
+                title="Cantidad de Egresos"
+                value={egresosMes.length}
+              />
+            </Card>
+          </Col>
 
-      <Row
-        gutter={16}
-        style={{
-          marginBottom: 24,
-        }}
-      >
-        <Col span={8}>
-          <Card>
-            <Statistic title="Cantidad de Egresos" value={egresosMes.length} />
-          </Card>
-        </Col>
+          <Col span={8}>
+            <Card>
+              <Statistic title="Motivos" value={grupos.length} />
+            </Card>
+          </Col>
 
-        <Col span={8}>
-          <Card>
-            <Statistic title="Motivos" value={grupos.length} />
-          </Card>
-        </Col>
+          <Col span={8}>
+            <Card>
+              <Statistic
+                title="Total del Mes"
+                value={totalMes}
+                precision={2}
+                prefix="$"
+              />
+            </Card>
+          </Col>
+        </Row>
 
-        <Col span={8}>
-          <Card>
-            <Statistic
-              title="Total del Mes"
-              value={totalMes}
-              precision={2}
-              prefix="$"
-            />
-          </Card>
-        </Col>
-      </Row>
+        <Card
+          title="Resumen por Motivo"
+          style={{
+            marginBottom: 24,
+          }}
+        >
+          <Table
+            rowKey="motivo"
+            columns={resumenColumns}
+            dataSource={resumenPorMotivo}
+            pagination={false}
+            size="small"
+          />
+        </Card>
 
-      <Card
-        title="Resumen por Motivo"
-        style={{
-          marginBottom: 24,
-        }}
-      >
-        <Table
-          rowKey="motivo"
-          columns={resumenColumns}
-          dataSource={resumenPorMotivo}
-          pagination={false}
-          size="small"
-        />
-      </Card>
-
-      <Card>
-        <Tabs items={tabs} />
-      </Card>
+        <Card>
+          <Tabs items={tabs} />
+        </Card>
       </Card>
       <Modal
         title="Registrar Egreso"
@@ -281,7 +282,7 @@ export default function EgresosView() {
           setOpenEgresoModal(false);
           form.resetFields();
         }}
-        onOk={() => form.submit()}
+        onOk={handleGuardar}
         okText="Guardar"
         cancelText="Cancelar"
         destroyOnClose
@@ -322,24 +323,7 @@ export default function EgresosView() {
           >
             <Select
               placeholder="Seleccione un motivo"
-              options={[
-                {
-                  value: 1,
-                  label: "ALQUILER",
-                },
-                {
-                  value: 2,
-                  label: "SERVICIOS",
-                },
-                {
-                  value: 3,
-                  label: "SUELDOS",
-                },
-                {
-                  value: 4,
-                  label: "IMPUESTOS",
-                },
-              ]}
+              options={motivos}
             />
           </Form.Item>
 
@@ -357,12 +341,16 @@ export default function EgresosView() {
               placeholder="Seleccione el modo"
               options={[
                 {
-                  value: "EFECTIVO",
+                  value: "efectivo",
                   label: "Efectivo",
                 },
                 {
-                  value: "TRANSFERENCIA",
+                  value: "transferencia",
                   label: "Transferencia",
+                },
+                {
+                  value: "mercadopago",
+                  label: "Mercadopago",
                 },
               ]}
             />

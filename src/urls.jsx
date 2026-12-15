@@ -374,7 +374,7 @@ const post = {
     insert_venta_multiple: remote_base_url + "tm/",
     insert_pedido: remote_base_url + "pedidos/",
     comentario_cliente: remote_base_url + "opinion/add/",
-    agregar_acreditacion: remote_base_url + "acreditacion/create",
+    agregar_acreditacion: remote_base_url + "acreditacion/crear",
 
   },
   update: {
@@ -695,7 +695,6 @@ const get = {
 
   listado_acreditaciones: remote_base_url + "acreditacion/listar",
 
-  listado_acreditaciones: remote_base_url + "acreditacion/",
 };
 
 module.exports = {
