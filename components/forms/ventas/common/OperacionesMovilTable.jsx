@@ -110,7 +110,7 @@ export default function OperacionesMovilTable({ data = [], onContinuar, onCancel
     },
   ];
   return (
-    <Card>
+   <>
       <Space
         wrap
         style={{
@@ -152,9 +152,8 @@ export default function OperacionesMovilTable({ data = [], onContinuar, onCancel
         </Select>*/}
       </Space>
       <Table
-        title={(_) => (
-          <span style={{ color: "black" }}>Operaciones Pendientes</span>
-        )}
+        size="small"
+       
         rowKey="id"
         columns={columns}
         dataSource={filteredData}
@@ -174,6 +173,6 @@ export default function OperacionesMovilTable({ data = [], onContinuar, onCancel
           };
         }}
       />
-    </Card>
+   </>
   );
 }

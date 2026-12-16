@@ -86,7 +86,7 @@ export default function AcreditacionesPage() {
     try {
       setLoading(true);
 
-      const response = await fetchConRetryYTimeout(get.listado_acreditaciones);
+      const response = await fetchConRetryYTimeout(get.listado_acreditaciones_mes);
 
       alert(JSON.stringify(response));
       

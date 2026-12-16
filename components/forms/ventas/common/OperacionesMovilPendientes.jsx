@@ -8,7 +8,7 @@ const REFRESH_INTERVAL = 30000;
 export default function OperacionesMovilPendientes({
   onContinuar,
   onCancelar,
-  reload
+  reload,
 }) {
   const [loading, setLoading] = useState(false);
   const [operaciones, setOperaciones] = useState([]);
@@ -39,31 +39,38 @@ export default function OperacionesMovilPendientes({
     return () => clearInterval(interval);
   }, [cargarOperaciones]);
   return (
-    <Card
-      title=""
-      extra={
-        <Space>
-          {ultimaActualizacion && (
-            <Typography.Text type="secondary">
-              Actualizado: {ultimaActualizacion.toLocaleTimeString()}
-            </Typography.Text>
-          )}
-          <Button
-            icon={<ReloadOutlined />}
+    <>
+      <Card
+        size="small"
+        title={operaciones.length < 1 ? "" : "Pendientes para empezar:"}
+        extra={
+          <Space>
+            {ultimaActualizacion && (
+              <Typography.Text type="secondary">
+                Actualizado: {ultimaActualizacion.toLocaleTimeString()}
+              </Typography.Text>
+            )}
+            <Button
+              icon={<ReloadOutlined />}
+              loading={loading}
+              onClick={cargarOperaciones}
+            >
+              Actualizar
+            </Button>
+          </Space>
+        }
+      >
+        {operaciones.length < 1 ? (
+          <></>
+        ) : (
+          <OperacionesMovilTable
+            data={operaciones}
             loading={loading}
-            onClick={cargarOperaciones}
-          >
-            Actualizar
-          </Button>
-        </Space>
-      }
-    >
-      <OperacionesMovilTable
-        data={operaciones}
-        loading={loading}
-        onContinuar={onContinuar}
-        onCancelar={onCancelar}
-      />
-    </Card>
+            onContinuar={onContinuar}
+            onCancelar={onCancelar}
+          />
+        )}
+      </Card>
+    </>
   );
 }

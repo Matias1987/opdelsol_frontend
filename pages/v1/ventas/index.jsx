@@ -1,8 +1,10 @@
 import OperacionesMovilPendientes from "@/components/forms/ventas/common/OperacionesMovilPendientes";
 import OperacionesMovilTable from "@/components/forms/ventas/common/OperacionesMovilTable";
+import VentasKanban from "@/components/kanban_ventas/VentasKanban";
 import LayoutVentasV2 from "@/components/layout/layout_ventas_v2";
 import fetchConRetryYTimeout from "@/src/helpers/get_helper";
 import { get } from "@/src/urls";
+import { Divider, Typography } from "antd";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 export default function Index() {
@@ -83,6 +85,9 @@ export default function Index() {
         }}
         reload={reload}
       />
+
+      <Divider />
+      <VentasKanban />
     </>
   );
 }

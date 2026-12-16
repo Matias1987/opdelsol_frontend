@@ -695,6 +695,10 @@ const get = {
 
   listado_acreditaciones: remote_base_url + "acreditacion/listar",
 
+  listado_acreditaciones_mes: remote_base_url + "acreditacion/listar/mes",
+
+  listado_egresos_mes: remote_base_url + "egresos/lista_mes"
+
 };
 
 module.exports = {
