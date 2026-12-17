@@ -20,13 +20,11 @@ import {
   message,
 } from "antd";
 
-import {
-  PlusOutlined,
-  DownloadOutlined,
-} from "@ant-design/icons";
+import { PlusOutlined, DownloadOutlined } from "@ant-design/icons";
 
 import fetchConRetryYTimeout from "@/src/helpers/get_helper";
 import { get } from "@/src/urls";
+import Egreso from "@/components/caja_master/egreso";
 
 // Helpers
 
@@ -61,9 +59,7 @@ export default function EgresosView() {
       try {
         setLoadingMotivos(true);
 
-        const response = await fetchConRetryYTimeout(
-          get.conceptos_gasto
-        );
+        const response = await fetchConRetryYTimeout(get.conceptos_gasto);
 
         if (!Array.isArray(response?.data)) {
           throw new Error("Respuesta de motivos inválida");
@@ -73,7 +69,7 @@ export default function EgresosView() {
           response.data.map((m) => ({
             value: m.idconcepto_gasto,
             label: m.nombre,
-          }))
+          })),
         );
       } catch (error) {
         console.error("Error al cargar motivos:", error);
@@ -98,9 +94,7 @@ export default function EgresosView() {
       try {
         setLoadingEgresos(true);
 
-        const response = await fetchConRetryYTimeout(
-          get.listado_egresos_mes
-        );
+        const response = await fetchConRetryYTimeout(get.listado_egresos_mes);
 
         if (!Array.isArray(response?.data)) {
           throw new Error("Respuesta de egresos inválida");
@@ -110,10 +104,10 @@ export default function EgresosView() {
           response.data.map((e) => ({
             idegreso: e.idegreso,
             fecha: e.fecha,
-            motivo: e.fk_motivo,
+            motivo: e.motivo,
             fk_motivo: e.fk_motivo,
             monto: e.monto,
-          }))
+          })),
         );
       } catch (error) {
         console.error("Error al cargar egresos:", error);
@@ -160,7 +154,7 @@ export default function EgresosView() {
     return egresos.filter(
       (item) =>
         dayjs(item.fecha).isValid() &&
-        dayjs(item.fecha).format("YYYY-MM") === mes
+        dayjs(item.fecha).format("YYYY-MM") === mes,
     );
   }, [egresos, mes]);
 
@@ -169,10 +163,7 @@ export default function EgresosView() {
   // =========================
 
   const totalMes = useMemo(() => {
-    return egresosMes.reduce(
-      (acc, item) => acc + Number(item.monto || 0),
-      0
-    );
+    return egresosMes.reduce((acc, item) => acc + Number(item.monto || 0), 0);
   }, [egresosMes]);
 
   // =========================
@@ -240,17 +231,13 @@ export default function EgresosView() {
       dataIndex: "fecha",
       key: "fecha",
       render: (value) =>
-        dayjs(value).isValid()
-          ? dayjs(value).format("DD/MM/YYYY")
-          : "-",
+        dayjs(value).isValid() ? dayjs(value).format("DD/MM/YYYY") : "-",
     },
     {
       title: "Motivo",
       dataIndex: "motivo",
       key: "motivo",
-      render: (value) => (
-        <Tag color="blue">{value ?? "-"}</Tag>
-      ),
+      render: (value) => <Tag color="blue">{value ?? "-"}</Tag>,
     },
     {
       title: "Monto",
@@ -312,12 +299,8 @@ export default function EgresosView() {
       label: `${grupo.motivo} (${grupo.items.length})`,
       children: (
         <>
-          <Card
-            size="small"
-            style={{ marginBottom: 16 }}
-          >
-            <strong>Total:</strong>{" "}
-            {formatearMonto(grupo.total)}
+          <Card size="small" style={{ marginBottom: 16 }}>
+            <strong>Total:</strong> {formatearMonto(grupo.total)}
           </Card>
 
           <Table
@@ -346,28 +329,17 @@ export default function EgresosView() {
           <Space wrap>
             <Select
               style={{ width: 220 }}
-              value={
-                mesesDisponibles.includes(mes)
-                  ? mes
-                  : undefined
-              }
+              value={mesesDisponibles.includes(mes) ? mes : undefined}
               placeholder="Sin meses disponibles"
               onChange={setMes}
-              disabled={
-                loadingEgresos ||
-                mesesDisponibles.length === 0
-              }
+              disabled={loadingEgresos || mesesDisponibles.length === 0}
               options={mesesDisponibles.map((item) => ({
                 value: item,
-                label: dayjs(`${item}-01`)
-                  .locale("es")
-                  .format("MMMM YYYY"),
+                label: dayjs(`${item}-01`).locale("es").format("MMMM YYYY"),
               }))}
             />
 
-            <Button icon={<DownloadOutlined />}>
-              Exportar
-            </Button>
+            <Button icon={<DownloadOutlined />}>Exportar</Button>
 
             <Button
               type="primary"
@@ -381,10 +353,7 @@ export default function EgresosView() {
       >
         {/* KPIs */}
 
-        <Row
-          gutter={[16, 16]}
-          style={{ marginBottom: 24 }}
-        >
+        <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
           <Col xs={24} md={8}>
             <Card>
               <Statistic
@@ -417,13 +386,15 @@ export default function EgresosView() {
             </Card>
           </Col>
         </Row>
+        {/* LISTADO POR MOTIVO */}
+
+        <Card>
+          <Tabs items={tabs} />
+        </Card>
 
         {/* RESUMEN POR MOTIVO */}
 
-        <Card
-          title="Resumen por Motivo"
-          style={{ marginBottom: 24 }}
-        >
+        <Card title="Resumen por Motivo" style={{ marginBottom: 24 }}>
           <Table
             rowKey="idMotivo"
             columns={resumenColumns}
@@ -432,12 +403,6 @@ export default function EgresosView() {
             pagination={false}
             size="small"
           />
-        </Card>
-
-        {/* LISTADO POR MOTIVO */}
-
-        <Card>
-          <Tabs items={tabs} />
         </Card>
       </Card>
 
@@ -454,8 +419,16 @@ export default function EgresosView() {
         okText="Guardar"
         cancelText="Cancelar"
         destroyOnClose
+        footer={null}
       >
-        <Form
+        <Egreso
+          callback={(_) => {
+            setReload(!reload);
+            setOpenEgresoModal(false);
+          }}
+          aCajaMaster={true}
+        />
+        {/* <Form
           form={form}
           layout="vertical"
           initialValues={{
@@ -468,7 +441,6 @@ export default function EgresosView() {
             form.resetFields();
           }}
         >
-          {/* FECHA */}
 
           <Form.Item
             label="Fecha del Egreso"
@@ -486,11 +458,9 @@ export default function EgresosView() {
             />
           </Form.Item>
 
-          {/* MOTIVO */}
-
           <Form.Item
             label="Motivo"
-            name="fk_motivo"
+            name="idMotivo"
             rules={[
               {
                 required: true,
@@ -507,7 +477,6 @@ export default function EgresosView() {
             />
           </Form.Item>
 
-          {/* MODO */}
 
           <Form.Item
             label="Modo"
@@ -538,8 +507,6 @@ export default function EgresosView() {
             />
           </Form.Item>
 
-          {/* MONTO */}
-
           <Form.Item
             label="Monto"
             name="monto"
@@ -558,7 +525,7 @@ export default function EgresosView() {
               addonBefore="$"
             />
           </Form.Item>
-        </Form>
+        </Form>*/}
       </Modal>
     </>
   );

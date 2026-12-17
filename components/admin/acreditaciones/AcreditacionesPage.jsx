@@ -1,3 +1,5 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+
 import {
   Button,
   Card,
@@ -8,101 +10,179 @@ import {
   Input,
   InputNumber,
   Modal,
-  Radio,
   Row,
   Select,
   Space,
   Statistic,
   Table,
+  Tabs,
   Tag,
   message,
 } from "antd";
 
-import { EditOutlined, EyeOutlined, PlusOutlined } from "@ant-design/icons";
-
-import { useEffect, useRef, useState } from "react";
+import {
+  EditOutlined,
+  EyeOutlined,
+  PlusOutlined,
+} from "@ant-design/icons";
 
 import dayjs from "dayjs";
 import "dayjs/locale/es";
+
 import { post_method } from "@/src/helpers/post_helper";
 import { get, post } from "@/src/urls";
 import fetchConRetryYTimeout from "@/src/helpers/get_helper";
-
 import { v4 as uuidv4 } from "uuid";
+
 const { TextArea } = Input;
+
+// ======================================
+// HELPERS
+// ======================================
+
+const formatoMoneda = new Intl.NumberFormat("es-AR", {
+  style: "currency",
+  currency: "ARS",
+});
+
+const calcularTotal = (registros) => {
+  return registros.reduce(
+    (total, item) => total + Number(item.monto || 0),
+    0
+  );
+};
+
+const formatearFecha = (fecha) => {
+  if (!fecha || !dayjs(fecha).isValid()) {
+    return "-";
+  }
+
+  return dayjs(fecha).format("DD/MM/YYYY");
+};
+
+// ======================================
+// COMPONENTE PRINCIPAL
+// ======================================
 
 export default function AcreditacionesPage() {
   const [form] = Form.useForm();
 
   const postIdRef = useRef(uuidv4());
 
+  // ==============================
+  // ESTADOS
+  // ==============================
+
   const [loading, setLoading] = useState(false);
+  const [loadingCatalogos, setLoadingCatalogos] = useState(false);
 
   const [data, setData] = useState([]);
 
   const [modalOpen, setModalOpen] = useState(false);
-
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const [selectedRecord, setSelectedRecord] = useState(null);
 
   const [cuentas, setCuentas] = useState([]);
-
   const [tarjetas, setTarjetas] = useState([]);
 
-  const [obrasSociales, setObrasSociales] = useState([]);
+  const [mes, setMes] = useState(
+    dayjs().format("YYYY-MM")
+  );
 
-  const [mes, setMes] = useState(dayjs().format("YYYY-MM"));
+  const [activeTab, setActiveTab] = useState("tarjetas");
 
-  const tipoOrigen = Form.useWatch("tipo_origen", form);
+  // ==============================
+  // CARGA INICIAL
+  // ==============================
 
   useEffect(() => {
     cargarCatalogos();
     cargarDatos();
   }, []);
 
+  // ==============================
+  // CARGAR CATÁLOGOS
+  // ==============================
+
   const cargarCatalogos = async () => {
     try {
-      setCuentas([]);
-      setTarjetas([]);
-      setObrasSociales([]);
-      const ctas = await fetchConRetryYTimeout(get.obtener_cuenta_bancarias);
+      setLoadingCatalogos(true);
 
-      setCuentas(ctas.data);
+      const [
+        cuentasResponse,
+        tarjetasResponse,
+      ] = await Promise.all([
+        fetchConRetryYTimeout(
+          get.obtener_cuenta_bancarias
+        ),
+        fetchConRetryYTimeout(
+          get.lista_tarjetas
+        ),
+      ]);
 
-      //alert(JSON.stringify(ctas));
+      setCuentas(
+        Array.isArray(cuentasResponse?.data)
+          ? cuentasResponse.data
+          : []
+      );
 
-      const tarjetas = await fetchConRetryYTimeout(get.lista_tarjetas);
-
-      setTarjetas(tarjetas.data);
-
-      //alert(JSON.stringify(tarjetas));
+      setTarjetas(
+        Array.isArray(tarjetasResponse?.data)
+          ? tarjetasResponse.data
+          : []
+      );
     } catch (error) {
-      console.error(error);
+      console.error("Error al cargar catálogos:", error);
+
+      message.error(
+        "No se pudieron cargar los catálogos"
+      );
+    } finally {
+      setLoadingCatalogos(false);
     }
   };
+
+  // ==============================
+  // CARGAR ACREDITACIONES
+  // ==============================
 
   const cargarDatos = async () => {
     try {
       setLoading(true);
 
-      const response = await fetchConRetryYTimeout(get.listado_acreditaciones_mes);
+      const response = await fetchConRetryYTimeout(
+        get.listado_acreditaciones_mes
+      );
 
-      alert(JSON.stringify(response));
-      
-      setLoading(false);
-      //to do from here
-      setData(response.data)
+      if (!Array.isArray(response?.data)) {
+        throw new Error(
+          "La respuesta de acreditaciones no es válida"
+        );
+      }
+
+      setData(response.data);
     } catch (error) {
-      console.error(error);
+      console.error(
+        "Error al cargar acreditaciones:",
+        error
+      );
 
-      message.error("Error al cargar acreditaciones");
+      message.error(
+        "Error al cargar acreditaciones"
+      );
     } finally {
       setLoading(false);
     }
   };
 
+  // ==============================
+  // ACCIONES
+  // ==============================
+
   const handleNueva = () => {
+    setSelectedRecord(null);
+
     form.resetFields();
 
     form.setFieldsValue({
@@ -110,16 +190,19 @@ export default function AcreditacionesPage() {
       fecha: dayjs(),
     });
 
-    setSelectedRecord(null);
     setModalOpen(true);
   };
 
   const handleEditar = (record) => {
     setSelectedRecord(record);
 
+    form.resetFields();
+
     form.setFieldsValue({
       ...record,
-      fecha: record.fecha ? dayjs(record.fecha) : null,
+      fecha: record.fecha
+        ? dayjs(record.fecha)
+        : null,
     });
 
     setModalOpen(true);
@@ -134,94 +217,243 @@ export default function AcreditacionesPage() {
     try {
       const values = await form.validateFields();
 
-      //alert(JSON.stringify(values));
-      //return;
+      const payload = {
+        ...values,
+        tipo_origen: "TARJETA",
+        uid: postIdRef.current,
+      };
+
+      // Mantiene el endpoint original de registro.
+      // La edición requiere un endpoint de actualización.
+
+      if (selectedRecord) {
+        message.warning(
+          "La actualización de acreditaciones todavía no está implementada"
+        );
+        return;
+      }
+
       post_method(
         post.insert.agregar_acreditacion,
-        { ...values, uid: postIdRef.current },
-        (response) => {
+        payload,
+        () => {
           postIdRef.current = uuidv4();
-          alert("Datos guardados.");
-        },
+
+          message.success(
+            "Acreditación guardada correctamente"
+          );
+
+          setModalOpen(false);
+          form.resetFields();
+
+          cargarDatos();
+        }
       );
-
-      message.success("Acreditación guardada");
-
-      setModalOpen(false);
-
-      cargarDatos();
     } catch (error) {
-      console.error(error);
+      console.error(
+        "Error al validar acreditación:",
+        error
+      );
     }
   };
 
+  // ==============================
+  // MESES DISPONIBLES
+  // ==============================
+
   const mesActual = dayjs().format("YYYY-MM");
 
-  const mesesDisponibles = [
-    mesActual,
-    ...new Set(data.map((item) => dayjs(item.fecha).format("YYYY-MM"))),
-  ]
-    .filter((value, index, array) => array.indexOf(value) === index)
-    .sort()
-    .reverse();
+  const mesesDisponibles = useMemo(() => {
+    const meses = data
+      .filter(
+        (item) =>
+          item.fk_tarjeta != null &&
+          (!item.tipo_origen ||
+            item.tipo_origen === "TARJETA") &&
+          dayjs(item.fecha).isValid()
+      )
+      .map((item) =>
+        dayjs(item.fecha).format("YYYY-MM")
+      );
 
-  const acreditacionesFiltradas = data.filter(
-    (item) => dayjs(item.fecha).format("YYYY-MM") === mes,
-  );
+    return [
+      ...new Set([mesActual, ...meses]),
+    ]
+      .sort()
+      .reverse();
+  }, [data, mesActual]);
 
-  const cantidadMensual = acreditacionesFiltradas.length;
+  // ==============================
+  // FILTRAR ACREDITACIONES
+  // ==============================
 
-  const montoMensual = acreditacionesFiltradas.reduce(
-    (acc, item) => acc + Number(item.monto || 0),
-    0,
-  );
+  const acreditacionesFiltradas = useMemo(() => {
+    return data.filter((item) => {
+      const esTarjeta =
+        item.fk_tarjeta != null &&
+        (!item.tipo_origen ||
+          item.tipo_origen === "TARJETA");
+
+      const correspondeMes =
+        dayjs(item.fecha).isValid() &&
+        dayjs(item.fecha).format("YYYY-MM") === mes;
+
+      return esTarjeta && correspondeMes;
+    });
+  }, [data, mes]);
+
+  // ==============================
+  // KPIs GENERALES
+  // ==============================
+
+  const cantidadMensual =
+    acreditacionesFiltradas.length;
+
+  const montoMensual = useMemo(() => {
+    return calcularTotal(acreditacionesFiltradas);
+  }, [acreditacionesFiltradas]);
+
+  // ==============================
+  // AGRUPACIÓN POR TARJETA
+  // ==============================
+
+  const acreditacionesPorTarjeta = useMemo(() => {
+    const grupos = new Map();
+
+    acreditacionesFiltradas.forEach((item) => {
+      const id = String(item.fk_tarjeta);
+
+      if (!grupos.has(id)) {
+        const tarjetaCatalogo = tarjetas.find(
+          (tarjeta) =>
+            String(tarjeta.idtarjeta) === id
+        );
+
+        grupos.set(id, {
+          idtarjeta: item.fk_tarjeta,
+
+          nombre:
+            item.nombre_tarjeta ||
+            tarjetaCatalogo?.nombre ||
+            `Tarjeta #${id}`,
+
+          acreditaciones: [],
+          cantidad: 0,
+          total: 0,
+        });
+      }
+
+      const grupo = grupos.get(id);
+
+      grupo.acreditaciones.push(item);
+
+      grupo.cantidad += 1;
+
+      grupo.total += Number(item.monto || 0);
+    });
+
+    return Array.from(grupos.values()).sort(
+      (a, b) =>
+        a.nombre.localeCompare(b.nombre, "es")
+    );
+  }, [acreditacionesFiltradas, tarjetas]);
+
+  // ==============================
+  // PESTAÑAS DISPONIBLES
+  // ==============================
+
+  const tabsDisponibles = useMemo(() => {
+    return [
+      "tarjetas",
+
+      ...acreditacionesPorTarjeta.map(
+        (grupo) => `tarjeta-${grupo.idtarjeta}`
+      ),
+    ];
+  }, [acreditacionesPorTarjeta]);
+
+  const tabSeleccionada = tabsDisponibles.includes(
+    activeTab
+  )
+    ? activeTab
+    : "tarjetas";
+
+  // ==============================
+  // COLUMNAS DE TABLAS
+  // ==============================
 
   const columns = [
     {
       title: "Fecha",
       dataIndex: "fecha",
-      width: 140,
+      key: "fecha",
+      width: 130,
+      render: formatearFecha,
     },
+
     {
-      title: "Tipo",
-      dataIndex: "tipo_origen",
-      width: 150,
-      render: (value) => (
-        <Tag color={value === "TARJETA" ? "blue" : "green"}>{value}</Tag>
-      ),
+      title: "Tarjeta",
+      dataIndex: "nombre_tarjeta",
+      key: "nombre_tarjeta",
+
+      render: (value, record) => {
+        const nombre =
+          value ||
+          tarjetas.find(
+            (tarjeta) =>
+              String(tarjeta.idtarjeta) ===
+              String(record.fk_tarjeta)
+          )?.nombre ||
+          record.origen_nombre ||
+          "-";
+
+        return <Tag color="blue">{nombre}</Tag>;
+      },
     },
+
     {
-      title: "Origen",
-      dataIndex: "origen_nombre",
-    },
-    {
-      title: "Cuenta",
+      title: "Cuenta bancaria",
       dataIndex: "cuenta_nombre",
+      key: "cuenta_nombre",
+      render: (value) => value || "-",
     },
+
     {
       title: "Referencia",
       dataIndex: "referencia",
+      key: "referencia",
+      render: (value) => value || "-",
     },
+
     {
       title: "Monto",
       dataIndex: "monto",
+      key: "monto",
       align: "right",
+
       render: (value) =>
-        new Intl.NumberFormat("es-AR", {
-          style: "currency",
-          currency: "ARS",
-        }).format(value),
+        formatoMoneda.format(Number(value || 0)),
     },
-    {
+
+   /* {
       title: "Ingreso",
       dataIndex: "fk_ingreso",
+      key: "fk_ingreso",
       width: 100,
+
       render: (value) =>
-        value ? <Tag color="success">Sí</Tag> : <Tag color="error">No</Tag>,
-    },
+        value ? (
+          <Tag color="success">Sí</Tag>
+        ) : (
+          <Tag color="error">No</Tag>
+        ),
+    },*/
+
     {
       title: "Acciones",
+      key: "acciones",
       width: 120,
+
       render: (_, record) => (
         <Space>
           <Button
@@ -240,21 +472,129 @@ export default function AcreditacionesPage() {
     },
   ];
 
+  // ==============================
+  // TABLA REUTILIZABLE
+  // ==============================
+
+  const renderTabla = (registros) => {
+    return (
+      <Table
+        rowKey="idacreditacion"
+        loading={loading}
+        columns={columns}
+        dataSource={registros}
+        scroll={{ x: 900 }}
+        pagination={{
+          pageSize: 20,
+          showSizeChanger: false,
+        }}
+      />
+    );
+  };
+
+  // ==============================
+  // COMPONENTE DE KPIs
+  // ==============================
+
+  const renderKPIs = (
+    cantidad,
+    total,
+    tituloTotal = "Total acreditado"
+  ) => {
+    return (
+      <Row
+        gutter={[16, 16]}
+        style={{ marginBottom: 16 }}
+      >
+        <Col xs={24} sm={12}>
+          <Card size="small">
+            <Statistic
+              title="Cantidad de acreditaciones"
+              value={cantidad}
+              loading={loading}
+            />
+          </Card>
+        </Col>
+
+        <Col xs={24} sm={12}>
+          <Card size="small">
+            <Statistic
+              title={tituloTotal}
+              value={total}
+              precision={2}
+              prefix="$"
+              loading={loading}
+            />
+          </Card>
+        </Col>
+      </Row>
+    );
+  };
+
+  // ==============================
+  // GENERAR TABS
+  // ==============================
+
+  const tabs = [
+    // TAB GENERAL
+    {
+      key: "tarjetas",
+
+      label: `Tarjetas (${cantidadMensual})`,
+
+      children: (
+        <>
+          {renderKPIs(
+            cantidadMensual,
+            montoMensual,
+            "Total acreditado en tarjetas"
+          )}
+
+          {renderTabla(acreditacionesFiltradas)}
+        </>
+      ),
+    },
+
+    // TABS INDIVIDUALES
+    ...acreditacionesPorTarjeta.map((grupo) => ({
+      key: `tarjeta-${grupo.idtarjeta}`,
+
+      label: `${grupo.nombre} (${grupo.cantidad})`,
+
+      children: (
+        <>
+          {renderKPIs(
+            grupo.cantidad,
+            grupo.total,
+            `Total ${grupo.nombre}`
+          )}
+
+          {renderTabla(grupo.acreditaciones)}
+        </>
+      ),
+    })),
+  ];
+
+  // ==============================
+  // RENDER PRINCIPAL
+  // ==============================
+
   return (
     <>
       <Card
         title="Acreditaciones"
         extra={
-          <Space>
+          <Space wrap>
             <Select
               value={mes}
               onChange={setMes}
-              style={{
-                width: 220,
-              }}
+              style={{ width: 220 }}
               options={mesesDisponibles.map((item) => ({
                 value: item,
-                label: dayjs(`${item}-01`).locale("es").format("MMMM YYYY"),
+
+                label: dayjs(`${item}-01`)
+                  .locale("es")
+                  .format("MMMM YYYY"),
               }))}
             />
 
@@ -268,17 +608,18 @@ export default function AcreditacionesPage() {
           </Space>
         }
       >
+        {/* KPIs GENERALES */}
+
         <Row
-          gutter={16}
-          style={{
-            marginBottom: 16,
-          }}
+          gutter={[16, 16]}
+          style={{ marginBottom: 24 }}
         >
           <Col xs={24} md={12}>
             <Card>
               <Statistic
                 title="Cantidad de acreditaciones"
                 value={cantidadMensual}
+                loading={loading}
               />
             </Card>
           </Col>
@@ -290,127 +631,119 @@ export default function AcreditacionesPage() {
                 value={montoMensual}
                 precision={2}
                 prefix="$"
+                loading={loading}
               />
             </Card>
           </Col>
         </Row>
 
-        <Table
-          rowKey="idacreditacion"
-          loading={loading}
-          columns={columns}
-          dataSource={acreditacionesFiltradas}
-          pagination={{
-            pageSize: 20,
-            showSizeChanger: false,
-          }}
-        />
+        {/* TABS */}
+
+        <Card title="Acreditaciones por tarjeta">
+          <Tabs
+            activeKey={tabSeleccionada}
+            onChange={setActiveTab}
+            items={tabs}
+            tabPosition="top"
+          />
+        </Card>
       </Card>
 
+      {/* ========================= */}
+      {/* MODAL DE ACREDITACIÓN      */}
+      {/* ========================= */}
+
       <Modal
-        destroyOnClose
         open={modalOpen}
         width={700}
-        title="Acreditación"
+        title={
+          selectedRecord
+            ? "Editar acreditación"
+            : "Nueva acreditación"
+        }
         onOk={handleGuardar}
-        onCancel={() => setModalOpen(false)}
+        onCancel={() => {
+          setModalOpen(false);
+          form.resetFields();
+        }}
+        okText="Guardar"
+        cancelText="Cancelar"
+        destroyOnClose
       >
-        <Form form={form} layout="vertical">
+        <Form
+          form={form}
+          layout="vertical"
+        >
           <Form.Item
-            label="Tipo"
             name="tipo_origen"
-            rules={[
-              {
-                required: true,
-              },
-            ]}
+            hidden
           >
-            <Radio.Group>
-              <Radio value="TARJETA">Tarjeta</Radio>
-
-              <Radio value="OBRA_SOCIAL">Obra social</Radio>
-            </Radio.Group>
+            <Input />
           </Form.Item>
 
           <Row gutter={16}>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item
                 label="Fecha"
                 name="fecha"
                 rules={[
                   {
                     required: true,
+                    message: "Seleccione una fecha",
                   },
                 ]}
               >
                 <DatePicker
-                  style={{
-                    width: "100%",
-                  }}
+                  style={{ width: "100%" }}
+                  format="DD/MM/YYYY"
                 />
               </Form.Item>
             </Col>
 
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item
                 label="Cuenta bancaria"
                 name="fk_cuenta_bancaria"
                 rules={[
                   {
                     required: true,
+                    message: "Seleccione una cuenta",
                   },
                 ]}
               >
                 <Select
+                  loading={loadingCatalogos}
                   showSearch
-                  options={cuentas.map((c) => ({
-                    value: c.id_cuenta_bancaria,
-                    label: c.alias,
+                  optionFilterProp="label"
+                  options={cuentas.map((cuenta) => ({
+                    value: cuenta.id_cuenta_bancaria,
+                    label: cuenta.alias,
                   }))}
                 />
               </Form.Item>
             </Col>
           </Row>
 
-          {tipoOrigen === "TARJETA" && (
-            <Form.Item
-              label="Tarjeta"
-              name="fk_tarjeta"
-              rules={[
-                {
-                  required: true,
-                },
-              ]}
-            >
-              <Select
-                showSearch
-                options={tarjetas.map((t) => ({
-                  value: t.idtarjeta,
-                  label: t.nombre,
-                }))}
-              />
-            </Form.Item>
-          )}
-
-          {tipoOrigen === "OBRA_SOCIAL" && (
-            <Form.Item
-              label="Obra social"
-              name="fk_obra_social"
-              rules={[
-                {
-                  required: true,
-                },
-              ]}
-            >
-              <Select
-                showSearch
-                options={obrasSociales.map((os) => ({
-                  value: os.idos,
-                  label: os.nombre,
-                }))}
-              />
-            </Form.Item>
-          )}
+          <Form.Item
+            label="Tarjeta"
+            name="fk_tarjeta"
+            rules={[
+              {
+                required: true,
+                message: "Seleccione una tarjeta",
+              },
+            ]}
+          >
+            <Select
+              loading={loadingCatalogos}
+              showSearch
+              optionFilterProp="label"
+              options={tarjetas.map((tarjeta) => ({
+                value: tarjeta.idtarjeta,
+                label: tarjeta.nombre,
+              }))}
+            />
+          </Form.Item>
 
           <Form.Item
             label="Monto"
@@ -418,27 +751,38 @@ export default function AcreditacionesPage() {
             rules={[
               {
                 required: true,
+                message: "Ingrese un monto",
               },
             ]}
           >
             <InputNumber
               min={0}
               precision={2}
-              style={{
-                width: "100%",
-              }}
+              controls={false}
+              style={{ width: "100%" }}
+              addonBefore="$"
             />
           </Form.Item>
 
-          <Form.Item label="Referencia" name="referencia">
+          <Form.Item
+            label="Referencia"
+            name="referencia"
+          >
             <Input />
           </Form.Item>
 
-          <Form.Item label="Observaciones" name="observaciones">
+          <Form.Item
+            label="Observaciones"
+            name="observaciones"
+          >
             <TextArea rows={4} />
           </Form.Item>
         </Form>
       </Modal>
+
+      {/* ========================= */}
+      {/* DRAWER DETALLE             */}
+      {/* ========================= */}
 
       <Drawer
         width={500}
@@ -446,7 +790,16 @@ export default function AcreditacionesPage() {
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
       >
-        <pre>{JSON.stringify(selectedRecord, null, 2)}</pre>
+        {selectedRecord && (
+          <pre
+            style={{
+              whiteSpace: "pre-wrap",
+              wordBreak: "break-word",
+            }}
+          >
+            {JSON.stringify(selectedRecord, null, 2)}
+          </pre>
+        )}
       </Drawer>
     </>
   );

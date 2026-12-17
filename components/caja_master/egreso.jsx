@@ -4,8 +4,7 @@ import { Button, Col, Divider, Input, Row, Select } from "antd";
 import { useEffect, useRef, useState } from "react";
 import EgresoModo from "./egreso_modo";
 import { v4 as uuidv4 } from "uuid";
-const Egreso = (props) => {
-  const { callback, aCajaMaster } = props;
+const Egreso = ({ callback, aCajaMaster }) => {
   const postIdRef = useRef(uuidv4()); 
   const [motivos, setMotivos] = useState([]);
   const [btnEnabled, setBtnEnabled] = useState(true);
