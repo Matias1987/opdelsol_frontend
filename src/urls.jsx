@@ -100,7 +100,7 @@ const public_urls = {
   stock_admin: local_base_url + "admin/stock_sucursal_admin/",
   eventos_admin: local_base_url + "admin/eventos/",
   dashboard_admin: local_base_url + "admin/",
-
+  dashboard_admin_min_v2: local_base_url + "admin/a2/",
   informe_stock_sucursal: local_base_url + "informes/stock/stock_sucursal",
 
   nueva_venta_distribuidora: local_base_url + "trabajos/nuevo",
@@ -110,13 +110,23 @@ const public_urls = {
   productos_distribuidora: local_base_url + "distribuidora/productos",
   precios_distribuidora: local_base_url + "distribuidora/precios",
   venta_multiple_min: local_base_url + "ventas/VentaM",
+
+
+
   custom: {
+    
     copex: {
       monto_ventas_mes: local_base_url + "admin/custm/oexp/monto_ventas_mes",
       taller: local_base_url + "deposito/stock/crsv2/stock_cristales",
     },
     delsol: {
       cajas: local_base_url + "admin/custm/dsolch/panel_admin_caja",
+      
+      acreditaciones_min: local_base_url + "admin/a2/acreditaciones",
+      caja_min: local_base_url + "admin/a2/caja",
+      egresos_min: local_base_url + "admin/a2/egresos",
+      index_min: local_base_url + "admin/a2/index",
+      ventas_min: local_base_url + "admin/a2/ventas",
     },
   },
 };

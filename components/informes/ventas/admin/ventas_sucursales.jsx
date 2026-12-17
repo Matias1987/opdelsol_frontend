@@ -164,11 +164,11 @@ const VentasSucursales = () => {
 
         <Table
           title={(_) => (
-            <>
+            <div style={{color:"black"}}>
               {dataSourceSucursal.length < 1
                 ? ""
                 : `Ventas por sucursal del período ${filtros.mes}/${filtros.anio}`}
-            </>
+            </div>
           )}
           size="small"
           rowClassName={(record, index) =>

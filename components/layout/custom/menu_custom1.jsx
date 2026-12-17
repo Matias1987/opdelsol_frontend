@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Layout, Menu, Typography } from "antd";
+import { Button, Layout, Menu, Typography } from "antd";
 
 import {
   WalletOutlined,
@@ -16,65 +16,66 @@ import {
   TeamOutlined,
   TagsOutlined,
   ShopOutlined,
+  LogoutOutlined,
 } from "@ant-design/icons";
+import { get, public_urls } from "@/src/urls";
+import globals from "@/src/globals";
 
 const { Sider } = Layout;
 const { Text } = Typography;
 
+const logout = () => {
+  const _token = globals.getToken();
+
+  fetch(get.logout + _token)
+    .then((response) => response.json())
+    .then((response) => {
+      window.location.replace(public_urls.login);
+    })
+    .catch((err) => {
+      console.log("error");
+    });
+};
+
 // Configuración del menú
 const menuItems = [
   {
-    key: "finanzas",
+    key: "/admin/cajas",
+    icon: <BankOutlined />,
+    label: <Link href={public_urls.custom.delsol.caja_min}>Cajas</Link>,
+  },
+  {
+    key: "/admin/acreditaciones",
+    icon: <DollarOutlined />,
+    label: (
+      <Link href={public_urls.custom.delsol.acreditaciones_min}>
+        Acreditaciones
+      </Link>
+    ),
+  },
+  {
+    key: "/admin/gastos",
     icon: <WalletOutlined />,
-    label: "Finanzas",
-    children: [
-      {
-        key: "/admin/cajas",
-        icon: <BankOutlined />,
-        label: <Link href="/admin/cajas">Cajas</Link>,
-      },
-      {
-        key: "/admin/acreditaciones",
-        icon: <DollarOutlined />,
-        label: (
-          <Link href="/admin/acreditaciones">
-            Acreditaciones
-          </Link>
-        ),
-      },
-      {
-        key: "/admin/gastos",
-        icon: <WalletOutlined />,
-        label: <Link href="/admin/gastos">Gastos</Link>,
-      },
-      {
-        key: "/admin/tarjetas",
-        icon: <CreditCardOutlined />,
-        label: <Link href="/admin/tarjetas">Tarjetas</Link>,
-      },
-    ],
+    label: <Link href={public_urls.custom.delsol.egresos_min}>Gastos</Link>,
+  },
+  {
+    key: "/admin/gastos",
+    icon: <WalletOutlined />,
+    label: <Link href={public_urls.custom.delsol.ventas_min}>Ventas</Link>,
   },
 
   {
-    key: "comercial",
-    icon: <TagsOutlined />,
-    label: "Comercial",
-    children: [
-      {
-        key: "/admin/clientes",
-        icon: <TeamOutlined />,
-        label: <Link href="/admin/clientes">Clientes</Link>,
-      },
-      {
-        key: "/admin/listas-precios",
-        icon: <TagsOutlined />,
-        label: (
-          <Link href="/admin/listas-precios">
-            Listas de precios
-          </Link>
-        ),
-      },
-    ],
+    key: "/admin/gastos",
+    
+    label: (
+      <Button
+        danger
+        icon={ <LogoutOutlined />}
+        size="small"
+        type="link"
+        onClick={logout}
+      >Salir</Button>
+    ),
   },
 ];
 
@@ -111,6 +112,8 @@ export default function MenuAdministrativo() {
   const [collapsed, setCollapsed] = useState(false);
   const [openKeys, setOpenKeys] = useState([]);
 
+  const [selectedKey, setSelectedKey] = useState(null);
+
   useEffect(() => {
     const section = getSection(pathname);
 
@@ -118,15 +121,9 @@ export default function MenuAdministrativo() {
   }, [pathname]);
 
   const handleOpenChange = (keys) => {
-    const rootKeys = [
-      "finanzas",
-      "inventario",
-      "comercial",
-    ];
+    const rootKeys = ["finanzas", "inventario", "comercial"];
 
-    const latestOpenKey = keys.find(
-      (key) => !openKeys.includes(key)
-    );
+    const latestOpenKey = keys.find((key) => !openKeys.includes(key));
 
     if (latestOpenKey && rootKeys.includes(latestOpenKey)) {
       setOpenKeys([latestOpenKey]);
@@ -137,18 +134,15 @@ export default function MenuAdministrativo() {
 
   // Permite resaltar también rutas internas,
   // por ejemplo /admin/clientes/123.
+  /*
   const rutas = menuItems.flatMap((item) =>
-    item.children.map((child) => child.key)
+    item.children.map((child) => child.key),
   );
 
   const selectedKey = rutas
-    .filter(
-      (ruta) =>
-        pathname === ruta ||
-        pathname.startsWith(`${ruta}/`)
-    )
+    .filter((ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`))
     .sort((a, b) => b.length - a.length)[0];
-
+*/
   return (
     <Sider
       width={250}

@@ -5,6 +5,7 @@ import { getItem } from "localforage";
 import { useEffect, useState } from "react";
 import { Space, Card, Button, Col, Row } from "antd";
 import dynamic from "next/dynamic";
+import { idf_optica } from "@/src/config";
 
 const SucursalSelectModal = dynamic(
   () => import("@/components/SucursalSelectModal"),
@@ -75,6 +76,12 @@ export default function Modo() {
     if (globals.esUsuarioAdminProv()) {
       window.location.replace(public_urls.dashboard_adm_prov);
       return;
+    }
+    if (+idf_optica === 1) {
+      if (globals.esUsuarioAdminMin()) {
+        window.location.replace(public_urls.dashboard_admin_min_v2);
+        return;
+      }
     }
     if (globals.esUsuarioAdmin() || globals.esUsuarioAdminMin()) {
       window.location.replace(public_urls.dashboard_admin);
