@@ -111,22 +111,23 @@ const public_urls = {
   precios_distribuidora: local_base_url + "distribuidora/precios",
   venta_multiple_min: local_base_url + "ventas/VentaM",
 
-
-
   custom: {
-    
     copex: {
       monto_ventas_mes: local_base_url + "admin/custm/oexp/monto_ventas_mes",
       taller: local_base_url + "deposito/stock/crsv2/stock_cristales",
     },
     delsol: {
       cajas: local_base_url + "admin/custm/dsolch/panel_admin_caja",
-      
+
       acreditaciones_min: local_base_url + "admin/a2/acreditaciones",
       caja_min: local_base_url + "admin/a2/caja",
       egresos_min: local_base_url + "admin/a2/egresos",
-      index_min: local_base_url + "admin/a2/index",
+      index_min: local_base_url + "admin/a2/",
       ventas_min: local_base_url + "admin/a2/ventas",
+      tarjetas_min: local_base_url +  "admin/a2/tarjetas",
+      conceptos_egreso_min: local_base_url +  "admin/a2/conceptos_egreso",
+      cuentas_bancarias_min: local_base_url +  "admin/a2/cuentas_bancarias",
+      bancos_min: local_base_url +  "admin/a2/bancos",
     },
   },
 };
@@ -385,7 +386,6 @@ const post = {
     insert_pedido: remote_base_url + "pedidos/",
     comentario_cliente: remote_base_url + "opinion/add/",
     agregar_acreditacion: remote_base_url + "acreditacion/crear",
-
   },
   update: {
     optica: remote_base_url + "op/mod/",
@@ -455,7 +455,8 @@ const post = {
     cambiar_estado_descuento: remote_base_url + "dc/cambiar/estado/",
     anular_venta_multiple: remote_base_url + "tm/anular/",
 
-    modificar_cantidad_ideal: remote_base_url + "stock/modificar_cantidad_ideal/",
+    modificar_cantidad_ideal:
+      remote_base_url + "stock/modificar_cantidad_ideal/",
   },
 };
 
@@ -701,14 +702,18 @@ const get = {
 
   marcar_operacion_movil_cancelado: remote_base_url + "movil/marcar_cancelada/",
 
-  marcar_operacion_movil_finalizado: remote_base_url + "movil/marcar_terminado/",
+  marcar_operacion_movil_finalizado:
+    remote_base_url + "movil/marcar_terminado/",
 
   listado_acreditaciones: remote_base_url + "acreditacion/listar",
 
   listado_acreditaciones_mes: remote_base_url + "acreditacion/listar/mes",
 
-  listado_egresos_mes: remote_base_url + "egresos/lista_mes"
+  listado_egresos_mes: remote_base_url + "egresos/lista_mes",
 
+  dashboard_admin: remote_base_url + "dashboard_admin/financiero/",
+
+  monedas: remote_base_url + "monedas/",
 };
 
 module.exports = {

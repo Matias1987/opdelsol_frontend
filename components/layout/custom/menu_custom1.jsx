@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Children, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -17,6 +17,9 @@ import {
   TagsOutlined,
   ShopOutlined,
   LogoutOutlined,
+  DashboardOutlined,
+  TableOutlined,
+  InfoCircleOutlined,
 } from "@ant-design/icons";
 import { get, public_urls } from "@/src/urls";
 import globals from "@/src/globals";
@@ -40,10 +43,17 @@ const logout = () => {
 // Configuración del menú
 const menuItems = [
   {
+    key: "/admin/a2/",
+    icon: <DashboardOutlined />,
+    label: (
+      <Link href={public_urls.custom.delsol.index_min}>Panel Principal</Link>
+    ),
+  },
+  /*{
     key: "/admin/cajas",
     icon: <BankOutlined />,
     label: <Link href={public_urls.custom.delsol.caja_min}>Cajas</Link>,
-  },
+  },*/
   {
     key: "/admin/acreditaciones",
     icon: <DollarOutlined />,
@@ -59,22 +69,51 @@ const menuItems = [
     label: <Link href={public_urls.custom.delsol.egresos_min}>Gastos</Link>,
   },
   {
+    key: "tablas",
+    icon: <TableOutlined />,
+    label: "Tablas",
+    children: [
+      {
+        key: "/admin/tarjetas",
+        icon: <CreditCardOutlined />,
+        label: <Link href={public_urls.custom.delsol.tarjetas_min}>Tarjetas</Link>,
+      },
+      {
+        key: "/admin/conceptos_egreso",
+        icon: <InfoCircleOutlined />,
+        label: <Link href={public_urls.custom.delsol.conceptos_egreso_min}>Conceptos Egreso</Link>,
+      },
+      {
+        key: "/admin/cuentas_bancarias",
+        icon: <InfoCircleOutlined />,
+        label: <Link href={public_urls.custom.delsol.cuentas_bancarias_min}>Cuentas Bancarias</Link>,
+      },
+      {
+        key: "/admin/bancos",
+        icon: <BankOutlined />,
+        label: <Link href={public_urls.custom.delsol.bancos_min}>Bancos</Link>,
+      },
+    ],
+  },
+  /*{
     key: "/admin/gastos",
     icon: <WalletOutlined />,
     label: <Link href={public_urls.custom.delsol.ventas_min}>Ventas</Link>,
-  },
+  },*/
 
   {
     key: "/admin/gastos",
-    
+
     label: (
       <Button
         danger
-        icon={ <LogoutOutlined />}
+        icon={<LogoutOutlined />}
         size="small"
         type="link"
         onClick={logout}
-      >Salir</Button>
+      >
+        Salir
+      </Button>
     ),
   },
 ];
