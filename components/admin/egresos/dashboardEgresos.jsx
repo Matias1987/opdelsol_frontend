@@ -216,6 +216,10 @@ export default function EgresosView() {
       const values = await form.validateFields();
 
       alert(JSON.stringify(values));
+
+
+      
+
     } catch (error) {
       console.error(error);
     }

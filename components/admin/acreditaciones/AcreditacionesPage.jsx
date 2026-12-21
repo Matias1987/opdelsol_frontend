@@ -500,7 +500,7 @@ export default function AcreditacionesPage() {
     ];
 
     return (
-      <Card title="Acreditaciones por día" style={{ marginBottom: 24 }}>
+      <Card title="Acreditaciones por día" style={{ marginBottom: 24 }} key={acreditacionesPorDia.length}>
         <Table
           rowKey="fecha"
           columns={columnasDiarias}
