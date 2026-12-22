@@ -273,7 +273,22 @@ export default function MovimientosStockPanel({
             </Col>
 
             <Col>
-              <Button icon={<ReloadOutlined />} onClick={onRecargar}>
+              <Button
+                icon={<ReloadOutlined />}
+                onClick={(_) => {
+                  const _filtros = {
+                    fechas: null,
+                    sucursalId: undefined,
+                    productoId: undefined,
+                    usuarioId: undefined,
+                    tipo: undefined,
+                    referenciaId: undefined,
+                    referenciaTabla: undefined,
+                  };
+                  setFiltros(_filtros);
+                  onRecargar(_filtros);
+                }}
+              >
                 Recargar
               </Button>
             </Col>
@@ -282,7 +297,7 @@ export default function MovimientosStockPanel({
 
         <Table
           size="small"
-          scroll={{y: 600}}
+          scroll={{ y: 600 }}
           rowKey="idmovimiento"
           loading={loading}
           columns={columns}
@@ -328,7 +343,13 @@ export default function MovimientosStockPanel({
               </Descriptions.Item>
 
               <Descriptions.Item label="Producto">
-               <DetalleCodigo size="small" idcodigo={movimientoSeleccionado.codigo_idcodigo} ocultarStockSucursales={true} ocultarEnviosCodigos={true} ocultarImagenes={true} />
+                <DetalleCodigo
+                  size="small"
+                  idcodigo={movimientoSeleccionado.codigo_idcodigo}
+                  ocultarStockSucursales={true}
+                  ocultarEnviosCodigos={true}
+                  ocultarImagenes={true}
+                />
               </Descriptions.Item>
 
               <Descriptions.Item label="Cantidad">

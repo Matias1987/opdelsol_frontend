@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { Table, Button, Tag, Card, Modal } from "antd";
 import PedidoProveedor from "./nuevo_pedido";
 import fetchConRetryYTimeout from "@/src/helpers/get_helper";
-import { get } from "@/src/urls";
+import { get, post } from "@/src/urls";
 import EnvioForm from "../forms/deposito/EnvioForm";
 import DetallePedido from "./detalle";
 import globals from "@/src/globals";
 import { useNetworkStatus } from "../providers/NetworkContext";
+import { ReloadOutlined } from "@ant-design/icons";
+import { post_method } from "@/src/helpers/post_helper";
 /**
  * @param {*} modo - "interno" | "proveedor" | "todos"
  * @param {*} recibidos 1 : 0
@@ -21,6 +23,7 @@ const AdminPedidos = ({ modo, recibidos }) => {
   const [detallePedido, setDetallePedido] = useState(null);
   const [nuevoPedidoModo, setNuevoPedidoModo] = useState("interno");
   const { isOnline } = useNetworkStatus();
+  const [loading, setLoading] = useState(false);
 
   const cambiarEstado = (id, nuevoEstado) => {
     // Implementa la lógica para cambiar el estado del pedido
@@ -29,7 +32,21 @@ const AdminPedidos = ({ modo, recibidos }) => {
 
   const columns = [
     { title: "N° Pedido", dataIndex: "id", key: "id" },
-    { title: "Proveedor", dataIndex: "proveedor", key: "proveedor" },
+    {
+      title: "Proveedor",
+      dataIndex: "nombre_proveedor",
+      key: "nombre_proveedor",
+    },
+    {
+      title: "Sucursal Origen",
+      dataIndex: "nombre_sucursal_origen",
+      key: "nombre_sucursal_origen",
+    },
+    {
+      title: "Sucursal Destino",
+      dataIndex: "nombre_sucursal_pedido",
+      key: "nombre_sucursal_pedido",
+    },
     { title: "Fecha", dataIndex: "fecha", key: "fecha" },
     {
       title: "Estado",
@@ -37,8 +54,9 @@ const AdminPedidos = ({ modo, recibidos }) => {
       key: "estado",
       render: (estado) => {
         let color = "blue";
-        if (estado === "Recibido") color = "green";
-        if (estado === "Anulado") color = "red";
+        if (estado === "GENERADO") color = "orange";
+        if (estado === "ANULADO") color = "red";
+        if (estado === "TERMINADO") color = "green";
         return <Tag color={color}>{estado}</Tag>;
       },
     },
@@ -47,26 +65,41 @@ const AdminPedidos = ({ modo, recibidos }) => {
       key: "acciones",
       render: (_, record) => (
         <>
-          <Button
-            type="link"
-            onClick={() => cambiarEstado(record.id, "Anulado")}
-            disabled={record.estado === "Anulado"}
-          >
-            Anular
-          </Button>
-          <Button
-            danger
-            type="link"
-            onClick={() => {
-              setSelectedPedido(record);
-              load_detalle_pedido(record.id);
-            }}
-            disabled={
-              record.estado === "Recibido" && false //for now
-            }
-          >
-            Generar Env&iacute;o
-          </Button>
+          {record.tipo === "INTERNO" &&
+          +recibidos == 0 &&
+          (record.estado == "GENERADO" || record.estado == "PENDIENTE") ? (
+            <Button
+              danger
+              type="link"
+              onClick={() => anular(record.id)}
+              disabled={record.estado === "Anulado"}
+            >
+              Anular
+            </Button>
+          ) : (
+            <></>
+          )}
+          {record.tipo === "INTERNO" &&
+          +recibidos == 1 &&
+          (record.estado == "GENERADO" || record.estado == "PENDIENTE") ? (
+            <Button
+              type="link"
+              onClick={() => {
+                setSelectedPedido(record);
+                load_detalle_pedido(record.id);
+              }}
+              disabled={
+                record.estado === "Recibido" && false //for now
+              }
+            >
+              <span style={{ fontWeight: "bold", color: "#057502" }}>
+                Generar Env&iacute;o
+              </span>
+            </Button>
+          ) : (
+            <></>
+          )}
+
           <Button
             type="link"
             onClick={() => {
@@ -76,22 +109,31 @@ const AdminPedidos = ({ modo, recibidos }) => {
           >
             Ver detalle
           </Button>
-          <Button type="link" onClick={() => {}}>
+          {/*<Button type="link" onClick={() => {}}>
             Asignar Factura
-          </Button>
+          </Button>*/}
         </>
       ),
     },
   ];
 
   const load = async () => {
+    setLoading(true);
     const _modo = modo ?? "todos";
-    const _recibidos = (recibidos ?? _modo == "todos") ? -1 : 0;
+    const _recibidos = +recibidos; // (recibidos ?? _modo == "todos") ? -1 : 0;
 
     const _id_sucursal_origen = _recibidos == 0 ? globals.obtenerSucursal() : 0;
     const _id_sucursal_pedido = _recibidos == 1 ? globals.obtenerSucursal() : 0;
     const _id_tipo_pedido = _modo === "interno" ? 1 : _modo == "todos" ? 0 : 2;
+    /**
+     * 0 --> todos
+     * 1 --> interno
+     * 2 --> proveedor
+     */
 
+    /*alert(get.lista_stock_pedidos +
+        `${_id_sucursal_origen}/${_id_tipo_pedido}/${_id_sucursal_pedido}/`)
+*/
     const result = await fetchConRetryYTimeout(
       get.lista_stock_pedidos +
         `${_id_sucursal_origen}/${_id_tipo_pedido}/${_id_sucursal_pedido}/`,
@@ -102,16 +144,22 @@ const AdminPedidos = ({ modo, recibidos }) => {
       return;
     }
 
+    const validate_string = (str) => ((str ?? "").length < 1 ? "-" : str);
+
     setPedidos((_) =>
       result.map((p) => ({
         id: p.idpedido,
         tipo: p.tipo,
         proveedor: p.proveedor_idproveedor,
         fecha: p.fecha,
-        estado: "", //to do
+        estado: p.estado, //to do
         cantidad: 0, //to do
+        nombre_proveedor: validate_string(p.nombre_proveedor),
+        nombre_sucursal_pedido: validate_string(p.nombre_sucursal_pedido),
+        nombre_sucursal_origen: validate_string(p.nombre_sucursal_origen),
       })),
     );
+    setLoading(false);
   };
 
   const load_detalle_pedido = async (idpedido) => {
@@ -127,6 +175,16 @@ const AdminPedidos = ({ modo, recibidos }) => {
     setModalGenerarEnvioOpen(true);
   };
 
+  const anular = (idpedido) => {
+    if (!confirm("Anular pedido?")) {
+      return;
+    }
+    setLoading(true);
+    post_method(post.anular_pedido, { idpedido: idpedido }, (response) => {
+      setReload(!reload);
+    });
+  };
+
   useEffect(() => {
     load();
   }, [reload, isOnline]);
@@ -140,7 +198,7 @@ const AdminPedidos = ({ modo, recibidos }) => {
           <>
             <Button
               onClick={(_) => {
-                setNuevoPedidoModo("compra");
+                setNuevoPedidoModo("PROVEEDOR");
                 setModalNuevoOpen(true);
               }}
             >
@@ -148,21 +206,33 @@ const AdminPedidos = ({ modo, recibidos }) => {
             </Button>{" "}
             <Button
               onClick={(_) => {
-                setNuevoPedidoModo("interno");
+                setNuevoPedidoModo("INTERNO");
                 setModalNuevoOpen(true);
               }}
             >
               Nuevo Pedido Interno
             </Button>{" "}
+            <Button
+              onClick={(_) => {
+                setReload(!reload);
+              }}
+            >
+              <ReloadOutlined />
+            </Button>
           </>
         }
       >
         <Table
+          loading={loading}
           size="small"
           dataSource={pedidos}
           columns={columns}
           rowKey="id"
           pagination={false}
+          rowClassName={(record, index) =>
+            index % 2 === 0 ? "table-row-light" : "table-row-dark"
+          }
+          scroll={{ y: 600 }}
         />
       </Card>
       <Modal
@@ -177,7 +247,7 @@ const AdminPedidos = ({ modo, recibidos }) => {
           tipo={nuevoPedidoModo}
           callback={(_) => {
             setReload(!reload);
-            //setModalNuevoOpen(false);
+            setModalNuevoOpen(false);
           }}
         />
       </Modal>
@@ -199,7 +269,10 @@ const AdminPedidos = ({ modo, recibidos }) => {
         footer={null}
         destroyOnClose={true}
       >
-        <EnvioForm p_rows_to_add={detallePedido} />
+        <EnvioForm
+          p_rows_to_add={detallePedido}
+          idpedido={selectedPedido?.id}
+        />
       </Modal>
     </>
   );

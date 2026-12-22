@@ -12,7 +12,7 @@ export default function PedidosDeposito() {
     {
       key: "2",
       label: "Generados",
-      children: <AdminPedidos modo="prov" enviados={1} />,
+      children: <AdminPedidos modo="todos" recibidos={0} />,
     },
   ];
 

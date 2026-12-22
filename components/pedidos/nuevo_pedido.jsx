@@ -35,7 +35,7 @@ const PedidoProveedor = ({ callback, tipo }) => {
     sucursal_origen: null,
     usuario_idusuario: globals.obtenerUID(),
     tipo: "PROVEEDOR", //INTERNO | PROVEEDOR
-    proveedor_idproveedor: 3,
+    proveedor_idproveedor: null,
     sucursal_pedido: null,
     fecha: "2026-08-31T08:46:00Z",
     cant_total_pedida: 0,
@@ -136,6 +136,7 @@ const PedidoProveedor = ({ callback, tipo }) => {
         ...pedido,
         sucursal_origen: globals.obtenerSucursal(),
         uid: postIdRef.current,
+        tipo: tipo,
         items: items.map((i) => ({
           codigo: i.codigo,
           cant_pedida: i.cant_pedida,
@@ -152,7 +153,7 @@ const PedidoProveedor = ({ callback, tipo }) => {
 
   return (
     <>
-      {tipo == "interno" ? (
+      {tipo == "INTERNO" ? (
         <>
           <SucursalSelect
             callback={(id) => {
@@ -220,7 +221,7 @@ const PedidoProveedor = ({ callback, tipo }) => {
           </ConnectedButton>
         </Col>
       </Row>
-      <Row>
+      {/*<Row>
         <Col span={24}>
           <Input.TextArea
             rows={8}
@@ -236,7 +237,7 @@ const PedidoProveedor = ({ callback, tipo }) => {
             })}
           />
         </Col>
-      </Row>
+      </Row>*/}
 
       <Modal
         open={modalAddItemOpen}

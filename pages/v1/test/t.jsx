@@ -8,22 +8,7 @@ import { Tabs, Typography } from "antd";
 export default function test() {
   return (
     <div>
-      <Tabs
-        defaultActiveKey="2"
-        onChange={(_) => {}}
-        items={[
-          {
-            key: "1",
-            label: "Acreditaciones",
-            children: <AcreditacionesPage />,
-          },
-          {
-            key: "2",
-            label: "Egresos",
-            children: <EgresosView />,
-          },
-        ]}
-      />
+     
     </div>
   );
 }

@@ -3,7 +3,7 @@ import LayoutVentas from "@/components/layout/layout_caja";
 import MovimientosStockPanel from "@/components/movimientos_stock/MovimientoStockPanel";
 import globals from "@/src/globals";
 import { get } from "@/src/urls";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function index() {
   const [data, setData] = useState([]);
@@ -54,12 +54,12 @@ export default function index() {
       }
       const url = `${get.lista_movimiento_stock}?${new URLSearchParams(params)}`;
 
-      alert(url);
+      //alert(url);
 
       const response = await fetch(url);
 
-     // alert(`status: ${response.status}`);
-     // alert(`ok: ${response.ok}`);
+      // alert(`status: ${response.status}`);
+      // alert(`ok: ${response.ok}`);
 
       if (!response.ok) {
         throw new Error("Error al obtener movimientos");
@@ -67,7 +67,7 @@ export default function index() {
 
       const _data = await response.json();
 
-      alert(`${JSON.stringify(_data)}`);
+      //alert(`${JSON.stringify(_data)}`);
 
       /**
        * {
@@ -114,6 +114,19 @@ export default function index() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    buscar({
+      fechas: null,
+      sucursalId: undefined,
+      productoId: undefined,
+      usuarioId: undefined,
+      tipo: undefined,
+      referenciaId: undefined,
+      referenciaTabla: undefined,
+    });
+  }, []);
+
   return (
     <div>
       <MovimientosStockPanel
@@ -123,6 +136,9 @@ export default function index() {
         data={data}
         loading={loading}
         pagination={pagination}
+        onRecargar={async (filtros) => {
+          await buscar(filtros);
+        }}
       />
     </div>
   );

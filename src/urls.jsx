@@ -320,6 +320,8 @@ const post = {
 
   obtener_subgrupos_tipo_venta:
     remote_base_url + "subgrupos/obtener/subgrupos/tipo_venta/",
+
+  anular_pedido: remote_base_url + "pedidos/anular/", 
   search: {
     filtro_stock: remote_base_url + "stock/filtro_stock/",
   },

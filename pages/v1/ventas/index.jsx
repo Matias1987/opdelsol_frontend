@@ -87,7 +87,7 @@ export default function Index() {
       />
 
       <Divider />
-      <VentasKanban />
+      {/*<VentasKanban />*/}
     </>
   );
 }

@@ -23,7 +23,7 @@ import { get, informes, post } from "@/src/urls";
 import { v4 as uuidv4 } from "uuid";
 import SucursalSelect from "../../SucursalSelect";
 
-const EnvioForm = ({ p_rows_to_add }) => {
+const EnvioForm = ({ p_rows_to_add, idpedido = null }) => {
   const postIdRef = useRef(uuidv4());
   const [tableData, setTableData] = useState([]);
   const [tableLoading, setTableLoading] = useState(false);
@@ -104,6 +104,7 @@ const EnvioForm = ({ p_rows_to_add }) => {
       tk: "",
       items: [],
       uid: postIdRef.current,
+      id_pedido: idpedido ?? null,
     };
 
     let __cantidad = 0;
@@ -118,6 +119,11 @@ const EnvioForm = ({ p_rows_to_add }) => {
     payload.cantidad_total = __cantidad;
 
     post_method(post.insert.envio, payload, (res) => {
+      if(res?.data?.err)
+      {
+        alert("No se pudo generar el envio.");
+        return;
+      }
       if (res.status == "OK") {
         alert("Datos Guardados");
         window.location.replace(informes.envio + res.data);
