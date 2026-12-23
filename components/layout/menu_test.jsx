@@ -79,6 +79,9 @@ export default function TestMenu() {
               Stock Cristales
             </Link>
           </Menu.Item>*/}
+          <Menu.Item key={"movimientos"}>
+            <Link href={get_url_to("deposito/movimientos/")}>Movimientos</Link>
+          </Menu.Item>
           <SubMenu key={"baja_desp"} title={<span>Baja por Desperfecto </span>}>
             <Menu.Item key="sub2_41">
               <Link href={get_url_to("deposito/stock/baja_desperfecto")}>
