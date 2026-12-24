@@ -3,7 +3,7 @@ import { get, post } from "@/src/urls";
 import { Select } from "antd";
 import { useEffect, useState } from "react";
 
-const SelectCuentaBancaria = ({callback}) => {
+const SelectCuentaBancaria = ({callback, width="300px"}) => {
     const [dataSource, setDataSource] = useState([])
     const load = ( ) =>{
         fetch(get.obtener_cuenta_bancarias)
@@ -23,7 +23,7 @@ const SelectCuentaBancaria = ({callback}) => {
     useEffect(()=>{load();},[])
 
     return <>
-    <Select prefix="Cuenta:" options={dataSource} onSelect={callback} style={{width:"300px"}} placeholder="Seleccionar Cuenta" />
+    <Select prefix="Cuenta:" options={dataSource} onSelect={callback} style={{width:width}} placeholder="Seleccionar Cuenta" />
     </>
 }
 

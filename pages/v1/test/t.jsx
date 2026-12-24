@@ -5,12 +5,18 @@ import InventarioControl from "@/components/control_inventario/dashboard";
 import VentasKanban from "@/components/kanban_ventas/VentasKanban";
 import LayoutCustom1 from "@/components/layout/custom/layout_custom1";
 import LayoutAdmin from "@/components/layout/layout_admin";
+import { get, post } from "@/src/urls";
 import { Tabs, Typography } from "antd";
 
 export default function test() {
   return (
     <div>
-      <AnalisisAcreditacionesPage />
+      <AnalisisAcreditacionesPage
+        endpointTarjetas={get.lista_tarjetas}
+        endpointImportacion={post.insert.agregar_acreditacion_lote}
+        idTarjetaDefault={14}
+        modoPrueba={false}
+      />
     </div>
   );
 }

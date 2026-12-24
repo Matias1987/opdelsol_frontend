@@ -388,6 +388,7 @@ const post = {
     insert_pedido: remote_base_url + "pedidos/",
     comentario_cliente: remote_base_url + "opinion/add/",
     agregar_acreditacion: remote_base_url + "acreditacion/crear",
+    agregar_acreditacion_lote: remote_base_url + "acreditacion/importar/"
   },
   update: {
     optica: remote_base_url + "op/mod/",
