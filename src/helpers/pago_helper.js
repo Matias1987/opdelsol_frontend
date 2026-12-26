@@ -31,7 +31,16 @@ const validar_modo_pago = (mp) => {
   return null;
 };
 
-export const validar_modo_pago_v2 = ({ checks, modoPago, validarSaldo = true }) => {
+export const validar_modo_pago_v2 = (modoPago, total) => {
+  
+  if(!modoPago)
+  {
+    return {
+      valido: true,
+      errores: [],
+    };
+  }
+
   const errores = [];
 
   const esMontoValido = (valor) => DecimalHelper.greaterThan(valor, 0);
@@ -45,7 +54,7 @@ export const validar_modo_pago_v2 = ({ checks, modoPago, validarSaldo = true }) 
     mutualChecked,
     transferenciaChecked,
     mercadopagoChecked,
-  } = checks;
+  } = modoPago;
 
   const algunMedioSeleccionado = Object.values(checks).some(Boolean);
 

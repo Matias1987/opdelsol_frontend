@@ -52,6 +52,7 @@ const { useBreakpoint } = Grid;
 
 import { useRouter } from "next/navigation";
 import { validarVenta } from "@/src/helpers/validator_venta";
+import { validar_modo_pago_v2 } from "@/src/helpers/pago_helper";
 //import useStorage from "@/useStorage";
 
 /* leer: https://refine.dev/blog/common-usestate-mistakes-and-how-to-avoid/ */

@@ -52,7 +52,6 @@ export default function ModoPagoV4({
   //const [total, setTotal] = useState(0);
   const [dataLoaded, setDataLoaded] = useState(false);
   const [modoPago, setModoPago] = useState({
-    
     //required only if efectivoChecked
     efectivo_monto: 0,
 
@@ -95,11 +94,11 @@ export default function ModoPagoV4({
 
   const { isOnline } = useNetworkStatus();
 
-  const fecth_data = (url, callback) => {
+  const fecth_data = (url, _callback) => {
     fetch(url)
       .then((response) => response.json())
       .then((response) => {
-        callback(response);
+        _callback(response);
       })
       .catch((_) => {});
   };
@@ -251,7 +250,18 @@ export default function ModoPagoV4({
   }, [dataLoaded, isOnline, total]);
 
   const onChange = (index, value) => {
-    const _mp = { ...modoPago, [index]: value };
+    const _mp = {
+      ...modoPago,
+      [index]: value,
+      efectivoChecked,
+      tarjetaChecked,
+      tarjeta1Checked,
+      ctacteChecked,
+      chequeChecked,
+      mutualChecked,
+      transferenciaChecked,
+      mercadopagoChecked,
+    };
 
     _mp.total = calc_total(_mp);
 
@@ -277,6 +287,14 @@ export default function ModoPagoV4({
       ["ctacte_monto_cuotas"]: 0,
       ["total"]: _total,
       ["saldo"]: total - _total,
+      efectivoChecked,
+      tarjetaChecked,
+      tarjeta1Checked,
+      ctacteChecked,
+      chequeChecked,
+      mutualChecked,
+      transferenciaChecked,
+      mercadopagoChecked,
     };
 
     callback?.(_mp);
