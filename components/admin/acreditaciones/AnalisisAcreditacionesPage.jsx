@@ -588,6 +588,7 @@ export default function AnalisisAcreditacionesPage({
         );
         limpiarResultados();
         setArchivo(null);
+        setImportando(false);
       });
       /*const response = await fetch(endpointImportacion, {
         method: "POST",
@@ -603,9 +604,10 @@ export default function AnalisisAcreditacionesPage({
         );*/
     } catch (error) {
       message.error(error.message);
+      setImportando(false);
     } finally {
       importacionEnCurso.current = false;
-      setImportando(false);
+      
     }
   };
 
