@@ -1,7 +1,8 @@
 import AcreditacionesPage from "@/components/admin/acreditaciones/AcreditacionesPage";
 import AnalisisAcreditacionesPage from "@/components/admin/acreditaciones/AnalisisAcreditacionesPage";
 import EgresosView from "@/components/admin/egresos/dashboardEgresos";
-import FondosFijosDashboard from "@/components/admin/fondo_fijo/fondosFijosDashboard";
+import FondosFijosDashboard from "@/components/fondo_fijo/fondosFijosDashboard";
+import Transferencia from "@/components/caja_master/transferencia";
 import InventarioControl from "@/components/control_inventario/dashboard";
 import VentasKanban from "@/components/kanban_ventas/VentasKanban";
 import LayoutCustom1 from "@/components/layout/custom/layout_custom1";
@@ -20,6 +21,7 @@ export default function test() {
       />*/}
 
       <FondosFijosDashboard />
+
     </div>
   );
 }

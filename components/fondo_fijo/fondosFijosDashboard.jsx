@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Row,
   Col,
@@ -35,7 +35,12 @@ import {
   ArrowDownOutlined,
   DollarOutlined,
   FileTextOutlined,
+  InfoOutlined,
 } from "@ant-design/icons";
+import TransferenciaAFondo from "@/components/caja_master/transferencia";
+import NuevoFondoFijo from "./nuevoFondoFijo";
+import DetalleFondoFijoPage from "./detalleFondo";
+import ffApi from "./services/fondoFijosApi";
 
 const { Title, Text } = Typography;
 
@@ -43,36 +48,6 @@ const SUCURSALES = [
   { id: 1, nombre: "Centro" },
   { id: 2, nombre: "Shopping" },
   { id: 3, nombre: "Resistencia Norte" },
-];
-
-const FONDOS_INICIALES = [
-  {
-    id: 1,
-    nombre: "Caja principal",
-    sucursalId: 1,
-    saldo: 125000,
-    montoInicial: 150000,
-    saldoMinimo: 30000,
-    estado: "activo",
-  },
-  {
-    id: 2,
-    nombre: "Fondo de gastos",
-    sucursalId: 2,
-    saldo: 42500,
-    montoInicial: 100000,
-    saldoMinimo: 30000,
-    estado: "activo",
-  },
-  {
-    id: 3,
-    nombre: "Caja chica",
-    sucursalId: 3,
-    saldo: 18200,
-    montoInicial: 80000,
-    saldoMinimo: 30000,
-    estado: "activo",
-  },
 ];
 
 const MOVIMIENTOS_INICIALES = [
@@ -124,9 +99,8 @@ const formatoFecha = (fecha) =>
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(fecha));
-
-const redondear = (numero) =>
-  Math.round((numero + Number.EPSILON) * 100) / 100;
+/*
+const redondear = (numero) => Math.round((numero + Number.EPSILON) * 100) / 100;
 
 const esImporteValido = (valor, permitirCero = false) =>
   typeof valor === "number" &&
@@ -139,14 +113,12 @@ const opcionesSucursales = SUCURSALES.map((sucursal) => ({
   label: sucursal.nombre,
   value: sucursal.id,
 }));
-
+*/
 export default function FondosFijosDashboard() {
   const [messageApi, contextHolder] = message.useMessage();
-
-  const [fondos, setFondos] = useState(FONDOS_INICIALES);
-  const [movimientos, setMovimientos] = useState(
-    MOVIMIENTOS_INICIALES
-  );
+  const [loading, setLoading] = useState(true);
+  const [fondos, setFondos] = useState([]);
+  const [movimientos, setMovimientos] = useState([]);
 
   const [sucursalFiltro, setSucursalFiltro] = useState(null);
   const [tipoFiltro, setTipoFiltro] = useState(null);
@@ -155,27 +127,26 @@ export default function FondosFijosDashboard() {
   const [modalTransferenciaVisible, setModalTransferenciaVisible] =
     useState(false);
 
-  const [formFondo] = Form.useForm();
+  const [modalDetalleFFOpen, setDetalleFFOpen] = useState(false);
+
+  const [reload, setReload] = useState(false);
+
   const [formTransferencia] = Form.useForm();
 
-  const origenSeleccionado = Form.useWatch(
-    "origenId",
-    formTransferencia
-  );
+  const origenSeleccionado = Form.useWatch("origenId", formTransferencia);
 
   // =====================================================
   // UTILIDADES
   // =====================================================
 
   const obtenerSucursal = (id) =>
-    SUCURSALES.find((sucursal) => sucursal.id === id)?.nombre ||
-    "Sin sucursal";
+    SUCURSALES.find((sucursal) => sucursal.id === id)?.nombre || "Sin sucursal";
 
   const obtenerFondo = (id) =>
     fondos.find((fondo) => fondo.id === id)?.nombre || "Externo";
 
   const obtenerEstadoFondo = (fondo) => {
-    if (fondo.estado !== "activo") {
+    if (fondo.estado !== "ABIERTA") {
       return {
         color: "default",
         texto: "Inactivo",
@@ -196,26 +167,56 @@ export default function FondosFijosDashboard() {
   };
 
   // =====================================================
+  // CARGAs
+  // =====================================================
+  const loadFondos = async () => {
+    setLoading(true);
+
+    const ff = await ffApi.obtenerFondosFijos();
+
+    //this returns [] for now
+
+    setFondos(ff);
+
+    setLoading(false);
+  };
+
+  const loadUltimosMovimientos = async () => {
+    setLoading(true);
+    const mm = []; //await ffApi.obtenerUltimosMovimientos();
+
+    setMovimientos(mm);
+
+    setLoading(false);
+  };
+
+  // =====================================================
+  // FILTROS
+  // =====================================================
+
+  useEffect(() => {
+    loadFondos();
+    loadUltimosMovimientos();
+  }, [reload]);
+
+  // =====================================================
   // FILTROS
   // =====================================================
 
   const fondosFiltrados = useMemo(() => {
     return fondos.filter(
-      (fondo) =>
-        sucursalFiltro === null ||
-        fondo.sucursalId === sucursalFiltro
+      (fondo) => sucursalFiltro === null || fondo.sucursalId === sucursalFiltro,
     );
   }, [fondos, sucursalFiltro]);
 
   const idsFondosFiltrados = useMemo(
     () => new Set(fondosFiltrados.map((fondo) => fondo.id)),
-    [fondosFiltrados]
+    [fondosFiltrados],
   );
 
   const movimientosFiltrados = useMemo(() => {
     return movimientos.filter((movimiento) => {
-      const coincideTipo =
-        !tipoFiltro || movimiento.tipo === tipoFiltro;
+      const coincideTipo = !tipoFiltro || movimiento.tipo === tipoFiltro;
 
       const coincideSucursal =
         sucursalFiltro === null ||
@@ -224,12 +225,7 @@ export default function FondosFijosDashboard() {
 
       return coincideTipo && coincideSucursal;
     });
-  }, [
-    movimientos,
-    tipoFiltro,
-    sucursalFiltro,
-    idsFondosFiltrados,
-  ]);
+  }, [movimientos, tipoFiltro, sucursalFiltro, idsFondosFiltrados]);
 
   // =====================================================
   // ESTADÍSTICAS
@@ -238,17 +234,15 @@ export default function FondosFijosDashboard() {
   const estadisticas = useMemo(() => {
     const saldoTotal = fondosFiltrados.reduce(
       (total, fondo) => total + fondo.saldo,
-      0
+      0,
     );
 
     const fondosActivos = fondosFiltrados.filter(
-      (fondo) => fondo.estado === "activo"
+      (fondo) => fondo.estado === "activo",
     ).length;
 
     const fondosSaldoBajo = fondosFiltrados.filter(
-      (fondo) =>
-        fondo.estado === "activo" &&
-        fondo.saldo < fondo.saldoMinimo
+      (fondo) => fondo.estado === "activo" && fondo.saldo < fondo.saldoMinimo,
     ).length;
 
     return {
@@ -294,81 +288,7 @@ export default function FondosFijosDashboard() {
   // =====================================================
 
   const abrirModalFondo = () => {
-    formFondo.resetFields();
-
-    formFondo.setFieldsValue({
-      montoInicial: 0,
-      saldoMinimo: 30000,
-    });
-
     setModalFondoVisible(true);
-  };
-
-  const crearFondo = (valores) => {
-    const montoInicial = Number(valores.montoInicial);
-    const saldoMinimo = Number(valores.saldoMinimo);
-
-    if (
-      !esImporteValido(montoInicial, true) ||
-      !esImporteValido(saldoMinimo, true)
-    ) {
-      messageApi.error("Los importes deben ser válidos.");
-      return;
-    }
-
-    const nombre = valores.nombre.trim();
-
-    const existe = fondos.some(
-      (fondo) =>
-        fondo.nombre.toLowerCase() === nombre.toLowerCase() &&
-        fondo.sucursalId === valores.sucursalId
-    );
-
-    if (existe) {
-      messageApi.error(
-        "Ya existe un fondo con ese nombre en la sucursal."
-      );
-      return;
-    }
-
-    const nuevoId =
-      Math.max(0, ...fondos.map((fondo) => fondo.id)) + 1;
-
-    const nuevoFondo = {
-      id: nuevoId,
-      nombre,
-      sucursalId: valores.sucursalId,
-      saldo: montoInicial,
-      montoInicial,
-      saldoMinimo,
-      estado: "activo",
-    };
-
-    setFondos((actuales) => [...actuales, nuevoFondo]);
-
-    // Registrar la asignación inicial en el historial.
-    if (montoInicial > 0) {
-      const nuevoMovimiento = {
-        id: crypto.randomUUID(),
-        fecha: new Date().toISOString(),
-        tipo: "ingreso",
-        origenId: null,
-        destinoId: nuevoId,
-        monto: montoInicial,
-        descripcion: "Asignación inicial del fondo",
-        usuario: "Administrador",
-      };
-
-      setMovimientos((actuales) => [
-        nuevoMovimiento,
-        ...actuales,
-      ]);
-    }
-
-    setModalFondoVisible(false);
-    formFondo.resetFields();
-
-    messageApi.success("Fondo fijo creado correctamente.");
   };
 
   // =====================================================
@@ -384,15 +304,13 @@ export default function FondosFijosDashboard() {
 
     setModalTransferenciaVisible(true);
   };
-
+  /*
   const realizarTransferencia = (valores) => {
     const { origenId, destinoId, descripcion } = valores;
     const monto = Number(valores.monto);
 
     if (origenId === destinoId) {
-      messageApi.error(
-        "El fondo de origen y destino deben ser diferentes."
-      );
+      messageApi.error("El fondo de origen y destino deben ser diferentes.");
       return;
     }
 
@@ -401,31 +319,22 @@ export default function FondosFijosDashboard() {
       return;
     }
 
-    const origen = fondos.find(
-      (fondo) => fondo.id === origenId
-    );
+    const origen = fondos.find((fondo) => fondo.id === origenId);
 
-    const destino = fondos.find(
-      (fondo) => fondo.id === destinoId
-    );
+    const destino = fondos.find((fondo) => fondo.id === destinoId);
 
     if (!origen || !destino) {
       messageApi.error("Uno de los fondos no existe.");
       return;
     }
 
-    if (
-      origen.estado !== "activo" ||
-      destino.estado !== "activo"
-    ) {
+    if (origen.estado !== "activo" || destino.estado !== "activo") {
       messageApi.error("Ambos fondos deben estar activos.");
       return;
     }
 
     if (origen.saldo < monto) {
-      messageApi.error(
-        "El fondo de origen no tiene saldo suficiente."
-      );
+      messageApi.error("El fondo de origen no tiene saldo suficiente.");
       return;
     }
 
@@ -448,7 +357,7 @@ export default function FondosFijosDashboard() {
         }
 
         return fondo;
-      })
+      }),
     );
 
     const nuevoMovimiento = {
@@ -462,16 +371,13 @@ export default function FondosFijosDashboard() {
       usuario: "Administrador",
     };
 
-    setMovimientos((actuales) => [
-      nuevoMovimiento,
-      ...actuales,
-    ]);
+    setMovimientos((actuales) => [nuevoMovimiento, ...actuales]);
 
     setModalTransferenciaVisible(false);
     formTransferencia.resetFields();
 
     messageApi.success("Transferencia realizada correctamente.");
-  };
+  };*/
 
   // =====================================================
   // COLUMNAS DE MOVIMIENTOS
@@ -484,8 +390,7 @@ export default function FondosFijosDashboard() {
       key: "fecha",
       width: 160,
       render: formatoFecha,
-      sorter: (a, b) =>
-        new Date(a.fecha) - new Date(b.fecha),
+      sorter: (a, b) => new Date(a.fecha) - new Date(b.fecha),
     },
     {
       title: "Tipo",
@@ -511,9 +416,7 @@ export default function FondosFijosDashboard() {
         const config = configuracion[tipo];
 
         return (
-          <Tag color={config?.color || "default"}>
-            {config?.texto || tipo}
-          </Tag>
+          <Tag color={config?.color || "default"}>{config?.texto || tipo}</Tag>
         );
       },
     },
@@ -541,15 +444,15 @@ export default function FondosFijosDashboard() {
             registro.tipo === "egreso"
               ? "danger"
               : registro.tipo === "ingreso"
-              ? "success"
-              : undefined
+                ? "success"
+                : undefined
           }
         >
           {registro.tipo === "egreso"
             ? "-"
             : registro.tipo === "ingreso"
-            ? "+"
-            : ""}
+              ? "+"
+              : ""}
           {formatoMoneda(monto)}
         </Text>
       ),
@@ -585,10 +488,7 @@ export default function FondosFijosDashboard() {
             fondo.montoInicial > 0
               ? Math.min(
                   100,
-                  Math.max(
-                    0,
-                    (fondo.saldo / fondo.montoInicial) * 100
-                  )
+                  Math.max(0, (fondo.saldo / fondo.montoInicial) * 100),
                 )
               : 0;
 
@@ -601,21 +501,14 @@ export default function FondosFijosDashboard() {
                     {fondo.nombre}
                   </Space>
                 }
-                extra={
-                  <Tag color={estado.color}>
-                    {estado.texto}
-                  </Tag>
-                }
+                extra={<Tag color={estado.color}>{estado.texto}</Tag>}
               >
                 <Text type="secondary">
-                  <BankOutlined />{" "}
-                  {obtenerSucursal(fondo.sucursalId)}
+                  <BankOutlined /> {obtenerSucursal(fondo.sucursalId)}
                 </Text>
 
                 <div style={{ marginTop: 20 }}>
-                  <Text type="secondary">
-                    Saldo disponible
-                  </Text>
+                  <Text type="secondary">Saldo disponible</Text>
 
                   <Title level={3} style={{ marginTop: 4 }}>
                     {formatoMoneda(fondo.saldo)}
@@ -626,15 +519,12 @@ export default function FondosFijosDashboard() {
                   percent={porcentaje}
                   showInfo={false}
                   strokeColor={
-                    fondo.saldo < fondo.saldoMinimo
-                      ? "#faad14"
-                      : "#1677ff"
+                    fondo.saldo < fondo.saldoMinimo ? "#faad14" : "#1677ff"
                   }
                 />
 
                 <Text type="secondary">
-                  Referencia inicial:{" "}
-                  {formatoMoneda(fondo.montoInicial)}
+                  Referencia inicial: {formatoMoneda(fondo.montoInicial)}
                 </Text>
 
                 <Divider style={{ margin: "16px 0" }} />
@@ -650,13 +540,12 @@ export default function FondosFijosDashboard() {
                   </Text>
 
                   <Button
-                    icon={<SwapOutlined />}
-                    disabled={fondo.estado !== "activo"}
-                    onClick={() =>
-                      abrirModalTransferencia(fondo.id)
-                    }
+                    icon={<InfoOutlined />}
+                    onClick={() => {
+                      setDetalleFFOpen(true);
+                    }}
                   >
-                    Transferir
+                    Detalle
                   </Button>
                 </Space>
               </Card>
@@ -721,7 +610,7 @@ export default function FondosFijosDashboard() {
 
       {/* FILTRO DE SUCURSAL */}
 
-      <Card style={{ marginBottom: 20 }}>
+      {/*<Card style={{ marginBottom: 20 }}>
         <Space wrap>
           <Text strong>Sucursal:</Text>
 
@@ -730,18 +619,16 @@ export default function FondosFijosDashboard() {
             placeholder="Todas las sucursales"
             allowClear
             value={sucursalFiltro}
-            onChange={(valor) =>
-              setSucursalFiltro(valor ?? null)
-            }
+            onChange={(valor) => setSucursalFiltro(valor ?? null)}
             options={opcionesSucursales}
           />
         </Space>
-      </Card>
+      </Card>*/}
 
       {/* KPI */}
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col xs={24} sm={12} xl={6}>
+        {/*<Col xs={24} sm={12} xl={6}>
           <Card>
             <Statistic
               title="Saldo total disponible"
@@ -751,7 +638,7 @@ export default function FondosFijosDashboard() {
               valueStyle={{ color: "#1677ff" }}
             />
           </Card>
-        </Col>
+        </Col>*/}
 
         <Col xs={24} sm={12} xl={6}>
           <Card>
@@ -770,10 +657,7 @@ export default function FondosFijosDashboard() {
               value={estadisticas.fondosSaldoBajo}
               prefix={<WarningOutlined />}
               valueStyle={{
-                color:
-                  estadisticas.fondosSaldoBajo > 0
-                    ? "#fa8c16"
-                    : "#52c41a",
+                color: estadisticas.fondosSaldoBajo > 0 ? "#fa8c16" : "#52c41a",
               }}
             />
           </Card>
@@ -818,9 +702,7 @@ export default function FondosFijosDashboard() {
               ),
               children: (
                 <>
-                  <Title level={4}>
-                    Fondos por sucursal
-                  </Title>
+                  <Title level={4}>Fondos por sucursal</Title>
 
                   {renderFondos()}
                 </>
@@ -843,9 +725,7 @@ export default function FondosFijosDashboard() {
                     style={{ marginBottom: 16 }}
                   >
                     <Col>
-                      <Title level={4}>
-                        Historial de movimientos
-                      </Title>
+                      <Title level={4}>Historial de movimientos</Title>
                     </Col>
 
                     <Col>
@@ -854,9 +734,7 @@ export default function FondosFijosDashboard() {
                         allowClear
                         style={{ width: 210 }}
                         value={tipoFiltro}
-                        onChange={(valor) =>
-                          setTipoFiltro(valor ?? null)
-                        }
+                        onChange={(valor) => setTipoFiltro(valor ?? null)}
                         options={[
                           {
                             label: "Ingresos",
@@ -898,19 +776,14 @@ export default function FondosFijosDashboard() {
               ),
               children: (
                 <>
-                  <Title level={4}>
-                    Resumen de operaciones
-                  </Title>
+                  <Title level={4}>Resumen de operaciones</Title>
 
                   <Text type="secondary">
-                    Totales del historial cargado según
-                    los filtros seleccionados.
+                    Totales del historial cargado según los filtros
+                    seleccionados.
                   </Text>
 
-                  <Row
-                    gutter={[16, 16]}
-                    style={{ marginTop: 20 }}
-                  >
+                  <Row gutter={[16, 16]} style={{ marginTop: 20 }}>
                     <Col xs={24} md={8}>
                       <Card>
                         <Statistic
@@ -968,102 +841,54 @@ export default function FondosFijosDashboard() {
         title="Crear fondo fijo"
         open={modalFondoVisible}
         onCancel={() => setModalFondoVisible(false)}
-        onOk={() => formFondo.submit()}
+        footer={null}
         okText="Crear fondo"
         cancelText="Cancelar"
         destroyOnClose
       >
-        <Form
-          form={formFondo}
-          layout="vertical"
-          onFinish={crearFondo}
-          style={{ marginTop: 20 }}
-        >
-          <Form.Item
-            label="Nombre del fondo"
-            name="nombre"
-            rules={[
-              {
-                required: true,
-                whitespace: true,
-                message: "Ingrese el nombre del fondo",
-              },
-            ]}
-          >
-            <Input
-              maxLength={100}
-              placeholder="Ej. Caja chica sucursal Centro"
-            />
-          </Form.Item>
+        <NuevoFondoFijo
+          callback={(_) => {
+            setModalFondoVisible(false);
+            setReload(!reload);
+          }}
+        />
+      </Modal>
 
-          <Form.Item
-            label="Sucursal"
-            name="sucursalId"
-            rules={[
-              {
-                required: true,
-                message: "Seleccione una sucursal",
-              },
-            ]}
-          >
-            <Select
-              placeholder="Seleccionar sucursal"
-              options={opcionesSucursales}
-            />
-          </Form.Item>
+      {/* MODAL CREAR FONDO */}
 
-          <Form.Item
-            label="Monto inicial"
-            name="montoInicial"
-            rules={[
-              {
-                required: true,
-                message: "Ingrese el monto inicial",
-              },
-            ]}
-          >
-            <InputNumber
-              min={0}
-              precision={2}
-              style={{ width: "100%" }}
-              prefix="$"
-            />
-          </Form.Item>
-
-          <Form.Item
-            label="Saldo mínimo de alerta"
-            name="saldoMinimo"
-            rules={[
-              {
-                required: true,
-                message: "Ingrese el saldo mínimo",
-              },
-            ]}
-          >
-            <InputNumber
-              min={0}
-              precision={2}
-              style={{ width: "100%" }}
-              prefix="$"
-            />
-          </Form.Item>
-        </Form>
+      <Modal
+        title="Detalle fondo fijo"
+        open={modalDetalleFFOpen}
+        onCancel={() => setDetalleFFOpen(false)}
+        footer={null}
+        okText="Crear fondo"
+        cancelText="Cancelar"
+        destroyOnClose
+        width={"1000px"}
+      >
+        <DetalleFondoFijoPage sucursalId={1} />
       </Modal>
 
       {/* MODAL TRANSFERENCIA */}
 
       <Modal
-        title="Transferir dinero entre fondos"
+        title="Transferir dinero a fondo"
         open={modalTransferenciaVisible}
-        onCancel={() =>
-          setModalTransferenciaVisible(false)
-        }
+        onCancel={() => setModalTransferenciaVisible(false)}
         onOk={() => formTransferencia.submit()}
         okText="Realizar transferencia"
         cancelText="Cancelar"
         destroyOnClose
+        footer={null}
       >
-        <Form
+        <TransferenciaAFondo />
+      </Modal>
+    </div>
+  );
+}
+
+/**
+ * <Form
           form={formTransferencia}
           layout="vertical"
           onFinish={realizarTransferencia}
@@ -1202,7 +1027,4 @@ export default function FondosFijosDashboard() {
             />
           </Form.Item>
         </Form>
-      </Modal>
-    </div>
-  );
-}
+ */

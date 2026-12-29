@@ -3,7 +3,7 @@ import { get, post } from "@/src/urls";
 import { Button, Col, Input, Row, Select } from "antd";
 import { useEffect, useState } from "react";
 
-const Transferencia = (props) => {
+const TransferenciaAFondo = (props) => {
     const { idCajaOrigen, idCajaDestino, aFondoFijo, callback } = props;
     const [data, setData] = useState([]);
     const [transferencia, setTransferencia] = useState({
@@ -80,4 +80,4 @@ const Transferencia = (props) => {
   );
 };
 
-export default Transferencia;
+export default TransferenciaAFondo;

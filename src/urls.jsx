@@ -225,7 +225,7 @@ const post = {
   get_ultima_graduacion:
     remote_base_url + "clientes/get/ultimas/graduaciones/cliente/",
 
-  get_operaciones_fondo_fijo: remote_base_url + "ff/operaciones/",
+  
 
   total_tarjetas_periodo:
     remote_base_url + "admin/obtener/totales/tarjetas/periodo/",
@@ -388,7 +388,8 @@ const post = {
     insert_pedido: remote_base_url + "pedidos/",
     comentario_cliente: remote_base_url + "opinion/add/",
     agregar_acreditacion: remote_base_url + "acreditacion/crear",
-    agregar_acreditacion_lote: remote_base_url + "acreditacion/importar/"
+    agregar_acreditacion_lote: remote_base_url + "acreditacion/importar/",
+    fondo_fijo: remote_base_url + "ff/",
   },
   update: {
     optica: remote_base_url + "op/mod/",
@@ -717,6 +718,13 @@ const get = {
   dashboard_admin: remote_base_url + "dashboard_admin/financiero/",
 
   monedas: remote_base_url + "monedas/",
+
+  get_operaciones_fondo_fijo: remote_base_url + "ff/operaciones",
+
+  obtener_fondos_fijos:  remote_base_url + "ff/",
+
+
+
 };
 
 module.exports = {
