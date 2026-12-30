@@ -12,9 +12,9 @@ const ffApi = {
   },
 
   obtenerFondosFijos: async () =>{
-    alert(`${get.obtener_fondos_fijos}`)
+    //alert(`${get.obtener_fondos_fijos}/0`)
     const resp = await fetch(
-      `${get.obtener_fondos_fijos}`
+      `${get.obtener_fondos_fijos}/0`
     )
     const _r = await resp.json()
     alert(JSON.stringify(_r))

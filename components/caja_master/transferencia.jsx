@@ -24,7 +24,7 @@ const TransferenciaAFondo = (props) => {
                 "comentarios":"nothing..."
             }
          */
-        const url = aFondoFijo ? post.transferencia_a_ff : post.insert.transferencia;
+        const url = post.insert.transferencia;
         post_method(url, transferencia,response=>{
             alert("Datos Guardados");
             callback?.()

@@ -17,7 +17,7 @@ import { post_method } from "@/src/helpers/post_helper";
 import { get, post } from "@/src/urls";
 import globals from "@/src/globals";
 import { formatFloat } from "@/src/helpers/formatters";
-import GastoForm from "./GastoForm";
+import GastoForm from "../../gastos/GastoForm";
 import InicioCaja from "./InicioCaja";
 import ListaCaja from "./ListaCajas";
 import InformeCajaV2 from "../../informes/caja/InformeCajaV3";

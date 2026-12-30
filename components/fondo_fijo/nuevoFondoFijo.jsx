@@ -51,7 +51,7 @@ const NuevoFondoFijo = ({ callback }) => {
     }*/
 
     const payload = {
-      idsucursal: valores.sucursalId,
+      idsucursalDestino: valores.sucursalId,
       saldo: montoInicial,
       montoInicial,
       saldoMinimo,

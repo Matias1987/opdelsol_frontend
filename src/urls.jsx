@@ -56,7 +56,6 @@ const public_urls = {
   ventas_entregadas: local_base_url + "caja/ventas_entregadas",
   ventas_anuladas: local_base_url + "caja/ventas_anuladas",
   lista_clientes_caja: local_base_url + "caja/ListaClientesCaja",
-  transferencias: local_base_url + "caja/lista_transferencia_sucursal",
   clientes_morosos: local_base_url + "caja/clientes_morosos",
 
   caja_distribuidora: local_base_url + "distribuidora/caja",
@@ -124,10 +123,10 @@ const public_urls = {
       egresos_min: local_base_url + "admin/a2/egresos",
       index_min: local_base_url + "admin/a2/",
       ventas_min: local_base_url + "admin/a2/ventas",
-      tarjetas_min: local_base_url +  "admin/a2/tarjetas",
-      conceptos_egreso_min: local_base_url +  "admin/a2/conceptos_egreso",
-      cuentas_bancarias_min: local_base_url +  "admin/a2/cuentas_bancarias",
-      bancos_min: local_base_url +  "admin/a2/bancos",
+      tarjetas_min: local_base_url + "admin/a2/tarjetas",
+      conceptos_egreso_min: local_base_url + "admin/a2/conceptos_egreso",
+      cuentas_bancarias_min: local_base_url + "admin/a2/cuentas_bancarias",
+      bancos_min: local_base_url + "admin/a2/bancos",
     },
   },
 };
@@ -225,8 +224,6 @@ const post = {
   get_ultima_graduacion:
     remote_base_url + "clientes/get/ultimas/graduaciones/cliente/",
 
-  
-
   total_tarjetas_periodo:
     remote_base_url + "admin/obtener/totales/tarjetas/periodo/",
 
@@ -321,7 +318,7 @@ const post = {
   obtener_subgrupos_tipo_venta:
     remote_base_url + "subgrupos/obtener/subgrupos/tipo_venta/",
 
-  anular_pedido: remote_base_url + "pedidos/anular/", 
+  anular_pedido: remote_base_url + "pedidos/anular/",
   search: {
     filtro_stock: remote_base_url + "stock/filtro_stock/",
   },
@@ -347,7 +344,7 @@ const post = {
     carga_manual: remote_base_url + "cargamanual/",
     gasto: remote_base_url + "gastos/",
     caja: remote_base_url + "caja/",
-    transferencia: remote_base_url + "transferencias/",
+
     destinatario: remote_base_url + "cliente/destinatario/",
     mensajes: remote_base_url + "mensajes/",
     pagare: remote_base_url + "pagares/",
@@ -390,6 +387,7 @@ const post = {
     agregar_acreditacion: remote_base_url + "acreditacion/crear",
     agregar_acreditacion_lote: remote_base_url + "acreditacion/importar/",
     fondo_fijo: remote_base_url + "ff/",
+    transferencia: remote_base_url + "transferencias/",
   },
   update: {
     optica: remote_base_url + "op/mod/",
@@ -721,10 +719,17 @@ const get = {
 
   get_operaciones_fondo_fijo: remote_base_url + "ff/operaciones",
 
-  obtener_fondos_fijos:  remote_base_url + "ff/",
+  obtener_fondos_fijos: remote_base_url + "ff/",
 
+  //obtener_ff: remote_base_url + "ff/",
 
+  obtener_gastos_caja_ff: remote_base_url + "ff/gastosff/",
 
+  cerrar_ff: remote_base_url + "ff/cerrar/",
+
+  transferencias_recibidas: remote_base_url + "transferencias/recibidas/",
+
+  transferencias_enviadas: remote_base_url + "transferencias/enviadas/",
 };
 
 module.exports = {
