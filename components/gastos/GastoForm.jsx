@@ -12,7 +12,7 @@ import { Input, Select, Button, Row, Col } from "antd";
 import { useState, useEffect, useRef } from "react";
 import { v4 as uuidv4 } from "uuid";
 
-const GastoForm = ({ callback, useff }) => {
+const GastoForm = ({ callback, useff, usarFFParaGastos=false }) => {
   const postIdRef = useRef(uuidv4());
   const [options, setOptions] = useState([]);
   const [enabled, setEnabled] = useState(true);
@@ -49,13 +49,13 @@ const GastoForm = ({ callback, useff }) => {
     const data = {
       ...gasto,
       fecha: current_date_ymd(),
-      caja_idcaja: null,
+      idcaja: null,
       usuario_idusuario: globals.obtenerUID(),
       sucursal_idsucursal: globals.obtenerSucursal(),
       uid: postIdRef.current,
     };
 
-    if (globals.usarFFParaGastos()) {
+    if (usarFFParaGastos) {
       crear_ff(data);
       return;
     }
@@ -106,10 +106,10 @@ const GastoForm = ({ callback, useff }) => {
           sucursal_idsucursal: globals.obtenerSucursal(),
           uid: postIdRef.current,
         };*/
-
+        //alert(JSON.stringify({ ...data, caja_idcaja: result.idcaja }))
         post_method(
           post.insert.gasto,
-          { ...data, caja_idcaja: result.idcaja },
+          { ...data, idcaja: result.idcaja },
           (response) => {
             setEnabled(true);
             registrar_evento(

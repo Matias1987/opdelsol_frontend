@@ -56,6 +56,7 @@ const DashboardGastosSucursal = ({ usarFFParaGastos, idsucursal }) => {
         }}
       >
         <GastoForm
+          usarFFParaGastos={usarFFParaGastos}
           callback={() => {
             setReload(!reload);
             setOpen(false);

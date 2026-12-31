@@ -37,7 +37,13 @@ import GastoForm from "../gastos/GastoForm";
 
 const { Title, Text } = Typography;
 
-const BarraFFSucursal = ({ totalGastos, reload, idsucursal, onAgregarGastoClick }) => {
+const BarraFFSucursal = ({
+  totalGastos,
+  reload,
+  idsucursal,
+  onAgregarGastoClick,
+  onCerrarFF,
+}) => {
   const [caja, setCaja] = useState({});
 
   const [loading, setLoading] = useState(false);
@@ -47,6 +53,8 @@ const BarraFFSucursal = ({ totalGastos, reload, idsucursal, onAgregarGastoClick 
   const [cerrarFFOpen, setCerrarFFOpen] = useState(false);
 
   const [totalRecibido, setTotalRecibido] = useState(0);
+
+  const [formEnabled, setFormEnabled] = useState(true);
 
   //const [totalGastos, setTotalGastos] = useState(0);
 
@@ -173,6 +181,20 @@ const BarraFFSucursal = ({ totalGastos, reload, idsucursal, onAgregarGastoClick 
     );
   }
 
+  function cerrar() {
+    if(!confirm("cerrar fondo fijo"))
+    {
+      return
+    }
+    setFormEnabled(false)
+    fetch(get.cerrar_ff)
+      .then((r) => r.json())
+      .then((r) => {
+        onCerrarFF?.();
+        setFormEnabled(true)
+      });
+  }
+
   useEffect(() => {
     load();
   }, [reload]);
@@ -180,9 +202,7 @@ const BarraFFSucursal = ({ totalGastos, reload, idsucursal, onAgregarGastoClick 
   return loading ? (
     <Spin />
   ) : caja === null ? (
-    <>
-      Caja Cerrada {/*<Button danger>Abrir</Button>*/}
-    </>
+    <>Caja Cerrada {/*<Button danger>Abrir</Button>*/}</>
   ) : (
     <>
       <Row gutter={[16, 16]}>
@@ -227,17 +247,22 @@ const BarraFFSucursal = ({ totalGastos, reload, idsucursal, onAgregarGastoClick 
         }}
       >
         <Col>
-          <Button danger>Cerrar Caja</Button>
-        </Col>
-       { <Col>
-          <Button
-            onClick={(_) => {
-              onAgregarGastoClick?.()
-            }}
-          >
-            Cargar Gasto
+          <Button disabled={!formEnabled} onClick={cerrar} danger>
+            Cerrar Caja
           </Button>
-        </Col>}
+        </Col>
+        {
+          <Col>
+            <Button
+              disabled={!formEnabled}
+              onClick={(_) => {
+                onAgregarGastoClick?.();
+              }}
+            >
+              Cargar Gasto
+            </Button>
+          </Col>
+        }
       </Row>
       <CerrarFondoFijoModal
         open={cerrarFFOpen}
