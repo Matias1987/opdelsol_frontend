@@ -388,6 +388,8 @@ const post = {
     agregar_acreditacion_lote: remote_base_url + "acreditacion/importar/",
     fondo_fijo: remote_base_url + "ff/",
     transferencia: remote_base_url + "transferencias/",
+    transferencia_desde_cc: remote_base_url + "transferencias/desde_cc/",
+    gasto_ff: remote_base_url + "ff/gasto/",
   },
   update: {
     optica: remote_base_url + "op/mod/",
@@ -573,8 +575,8 @@ const get = {
 
   //transferencias
 
-  transferencias_enviadas: remote_base_url + "transferencias/enviadas/", //idsucursal
-  transferencias_recibidas: remote_base_url + "transferencias/recibidas/", //idsucursal
+  //transferencias_enviadas: remote_base_url + "transferencias/enviadas/", //idsucursal
+  //transferencias_recibidas: remote_base_url + "transferencias/recibidas/", //idsucursal
 
   detalle_usuario: remote_base_url + "usuarios/", //:idusuario
 

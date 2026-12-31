@@ -12,8 +12,8 @@ import { Input, Select, Button, Row, Col } from "antd";
 import { useState, useEffect, useRef } from "react";
 import { v4 as uuidv4 } from "uuid";
 
-const GastoForm = (props) => {
-  const postIdRef = useRef(uuidv4()); 
+const GastoForm = ({ callback, useff }) => {
+  const postIdRef = useRef(uuidv4());
   const [options, setOptions] = useState([]);
   const [enabled, setEnabled] = useState(true);
   const [gasto, setGasto] = useState({
@@ -45,51 +45,85 @@ const GastoForm = (props) => {
 
   const onFinish = () => {
     setEnabled(false);
-    globals.obtenerCajaAsync((result) => {
-      if (result == null) {
-        alert("Caja Cerrada o Desactualizada");
-        setEnabled(true);
-        return;
-      }
 
-      if (gasto.idmotivo == null) {
-        alert("Seleccionar motivo gasto");
-        setEnabled(true);
-        return;
-      }
+    const data = {
+      ...gasto,
+      fecha: current_date_ymd(),
+      caja_idcaja: null,
+      usuario_idusuario: globals.obtenerUID(),
+      sucursal_idsucursal: globals.obtenerSucursal(),
+      uid: postIdRef.current,
+    };
 
-      if (gasto?.comentarios.length > 0) {
-        if (!validate_only_numbers_and_letters(gasto.comentarios)) {
-          alert("El campo comentarios solo acepta números y letras");
+    if (globals.usarFFParaGastos()) {
+      crear_ff(data);
+      return;
+    }
+    crear_caja_chica(data);
+  };
+
+  const crear_ff = (data) => {
+    post_method(post.insert.gasto_ff, data, (response) => {
+      setEnabled(true);
+      registrar_evento("GASTO", "Carga Gasto $" + gasto.monto, response?.data);
+      callback?.(response.data);
+    });
+  };
+
+  const crear_caja_chica = (data) => {
+    globals.obtenerCajaAsync(
+      (result) => {
+        if (result == null) {
+          alert("Caja Cerrada o Desactualizada");
           setEnabled(true);
           return;
         }
-      }
 
-      if (!confirm("Confirmar gasto")) {
-        setEnabled(true);
-        return;
-      }
+        if (gasto.idmotivo == null) {
+          alert("Seleccionar motivo gasto");
+          setEnabled(true);
+          return;
+        }
 
-      const data = {
-        ...gasto,
-        fecha: current_date_ymd(),
-        caja_idcaja: result.idcaja,
-        usuario_idusuario: globals.obtenerUID(),
-        sucursal_idsucursal: globals.obtenerSucursal(),
-        uid: postIdRef.current,
-      };
-      post_method(post.insert.gasto, data, (response) => {
-        //set
-        setEnabled(true);
-        registrar_evento(
-          "GASTO",
-          "Carga Gasto $" + gasto.monto,
-          response?.data,
+        if (gasto?.comentarios.length > 0) {
+          if (!validate_only_numbers_and_letters(gasto.comentarios)) {
+            alert("El campo comentarios solo acepta números y letras");
+            setEnabled(true);
+            return;
+          }
+        }
+
+        if (!confirm("Confirmar gasto")) {
+          setEnabled(true);
+          return;
+        }
+
+        /* const data = {
+          ...gasto,
+          fecha: current_date_ymd(),
+          caja_idcaja: result.idcaja,
+          usuario_idusuario: globals.obtenerUID(),
+          sucursal_idsucursal: globals.obtenerSucursal(),
+          uid: postIdRef.current,
+        };*/
+
+        post_method(
+          post.insert.gasto,
+          { ...data, caja_idcaja: result.idcaja },
+          (response) => {
+            setEnabled(true);
+            registrar_evento(
+              "GASTO",
+              "Carga Gasto $" + gasto.monto,
+              response?.data,
+            );
+            callback?.(response.data);
+          },
         );
-        props?.callback?.(response.data);
-      });
-    }, true, true);
+      },
+      true,
+      true,
+    );
   };
 
   const row_style = {
@@ -154,7 +188,12 @@ const GastoForm = (props) => {
       </Row>
       <Row style={row_style}>
         <Col span={24}>
-          <ConnectedButton disabled={!enabled} onClick={onFinish} block type="primary">
+          <ConnectedButton
+            disabled={!enabled}
+            onClick={onFinish}
+            block
+            type="primary"
+          >
             Guardar
           </ConnectedButton>
         </Col>

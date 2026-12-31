@@ -32,13 +32,12 @@ import {
 import dayjs from "dayjs";
 import fetchConRetryYTimeout from "@/src/helpers/get_helper";
 import { get } from "@/src/urls";
-import globals from "@/src/globals";
 import CerrarFondoFijoModal from "./cerrarFF";
 import GastoForm from "../gastos/GastoForm";
 
 const { Title, Text } = Typography;
 
-const BarraFFSucursal = () => {
+const BarraFFSucursal = ({ totalGastos, reload, idsucursal, onAgregarGastoClick }) => {
   const [caja, setCaja] = useState({});
 
   const [loading, setLoading] = useState(false);
@@ -47,11 +46,14 @@ const BarraFFSucursal = () => {
 
   const [cerrarFFOpen, setCerrarFFOpen] = useState(false);
 
+  const [totalRecibido, setTotalRecibido] = useState(0);
+
+  //const [totalGastos, setTotalGastos] = useState(0);
+
   const load = async () => {
-    setLoading(true);
-    //alert( get.obtener_fondos_fijos + globals.obtenerSucursal())
+    //setLoading(true);
     const response = await fetchConRetryYTimeout(
-      get.obtener_fondos_fijos + globals.obtenerSucursal(),
+      get.obtener_fondos_fijos + idsucursal,
     );
     //{"nombre":"ALBERDI","idcaja":6015,"idsucursal":6,"saldo":"0.000000","saldo_minimo":"0.000000","estado":"ABIERTA"}]
     if (response.length < 1) {
@@ -59,6 +61,7 @@ const BarraFFSucursal = () => {
       return;
     }
     const _caja = response[0];
+    //alert(JSON.stringify(_caja));
     setCaja({
       idcaja: _caja.idcaja,
       saldo: _caja.saldo,
@@ -68,22 +71,28 @@ const BarraFFSucursal = () => {
 
     load_transferencias(_caja.idcaja);
 
-    load_gastos(_caja.idcaja);
+    //load_gastos(_caja.idcaja);
   };
 
   const load_transferencias = async (idcaja) => {
-    alert(get.transferencias_recibidas + idcaja)
-    const response = fetchConRetryYTimeout(
+    const response = await fetchConRetryYTimeout(
       get.transferencias_recibidas + idcaja,
     );
-    alert(JSON.stringify(response));
-  };
 
+    let _total = 0;
+
+    response.data.map((t) => {
+      _total += parseFloat(t.monto);
+    });
+
+    setTotalRecibido(_total);
+  };
+  /*
   const load_gastos = async (idcaja) => {
-    alert(get.obtener_gastos_caja_ff + idcaja)
+    alert(get.obtener_gastos_caja_ff + idcaja);
     const response = fetchConRetryYTimeout(get.obtener_gastos_caja_ff + idcaja);
     alert(JSON.stringify(response));
-  };
+  };*/
 
   function KpiCard({
     titulo,
@@ -166,13 +175,13 @@ const BarraFFSucursal = () => {
 
   useEffect(() => {
     load();
-  }, []);
+  }, [reload]);
 
   return loading ? (
     <Spin />
   ) : caja === null ? (
     <>
-      Caja Cerrada <Button danger>Abrir</Button>
+      Caja Cerrada {/*<Button danger>Abrir</Button>*/}
     </>
   ) : (
     <>
@@ -180,21 +189,25 @@ const BarraFFSucursal = () => {
         <Col xs={24} sm={12} xl={6}>
           {KpiCard({
             titulo: "Monto Recibido",
-            valor: 1000,
+            valor: totalRecibido,
             icono: <DollarOutlined />,
             descripcion: "Valor inicial recibido",
             color: "#01dd01",
           })}
         </Col>
-        <Col xs={24} sm={12} xl={6}>
-          {KpiCard({
-            titulo: "Gastos",
-            valor: 1000,
-            icono: <DollarOutlined />,
-            descripcion: "",
-            color: "#003cff",
-          })}
-        </Col>
+        {totalGastos ? (
+          <Col xs={24} sm={12} xl={6}>
+            {KpiCard({
+              titulo: "Gastos",
+              valor: totalGastos,
+              icono: <DollarOutlined />,
+              descripcion: "",
+              color: "#003cff",
+            })}
+          </Col>
+        ) : (
+          <></>
+        )}
         <Col xs={24} sm={12} xl={6}>
           {KpiCard({
             titulo: "Saldo",
@@ -216,15 +229,15 @@ const BarraFFSucursal = () => {
         <Col>
           <Button danger>Cerrar Caja</Button>
         </Col>
-        <Col>
+       { <Col>
           <Button
             onClick={(_) => {
-              setOpen(true);
+              onAgregarGastoClick?.()
             }}
           >
             Cargar Gasto
           </Button>
-        </Col>
+        </Col>}
       </Row>
       <CerrarFondoFijoModal
         open={cerrarFFOpen}
@@ -234,7 +247,7 @@ const BarraFFSucursal = () => {
         }}
         fondo={0}
       />
-      <Modal
+      {/*<Modal
         title="Cargar Gasto"
         destroyOnClose
         open={open}
@@ -245,11 +258,11 @@ const BarraFFSucursal = () => {
       >
         <GastoForm
           callback={() => {
-            setReload(!reload);
             setOpen(false);
+            callbackCargaGastos?.();
           }}
         />
-      </Modal>
+      </Modal>*/}
     </>
   );
 };

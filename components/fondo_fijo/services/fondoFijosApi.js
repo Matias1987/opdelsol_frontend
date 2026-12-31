@@ -12,19 +12,20 @@ const ffApi = {
   },
 
   obtenerFondosFijos: async () =>{
-    //alert(`${get.obtener_fondos_fijos}/0`)
+  //  alert(`${get.obtener_fondos_fijos}0`)
     const resp = await fetch(
-      `${get.obtener_fondos_fijos}/0`
+      `${get.obtener_fondos_fijos}0`
     )
     const _r = await resp.json()
-    alert(JSON.stringify(_r))
+    //alert(JSON.stringify(_r))
     return _r.map(ff=>({
         nombre: ff.nombre,
         id: ff.idcaja,
         saldo: ff.saldo,
         saldoMinimo: ff.saldo_minimo,
         estado: ff.estado,
-        montoInicial: 0
+        montoInicial: 0, 
+        idsucursal: ff.idsucursal,
     }))
 
 },

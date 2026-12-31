@@ -142,6 +142,16 @@ const globals =  {
         setItem("cajaOpen", 1);
     },
 
+    usarFFParaGastos: () => {
+        const {getItem} = useStorage();
+        return (getItem("useff")==1)||0
+    },
+
+    setUsarFFParaGastos: (v) => {
+       const {setItem} = useStorage();
+        setItem("useff", v);
+    },
+
 
     obtenerCajaAsync: (callback, avoidOutdated=true, noAlerts=false) => {
        

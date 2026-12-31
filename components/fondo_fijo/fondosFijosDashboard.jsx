@@ -41,6 +41,7 @@ import TransferenciaAFondo from "@/components/caja_master/transferencia";
 import NuevoFondoFijo from "./nuevoFondoFijo";
 import DetalleFondoFijoPage from "./detalleFondo";
 import ffApi from "./services/fondoFijosApi";
+import DashboardGastosSucursal from "../gastos/dashboardSucursal";
 
 const { Title, Text } = Typography;
 
@@ -129,6 +130,8 @@ export default function FondosFijosDashboard() {
 
   const [modalDetalleFFOpen, setDetalleFFOpen] = useState(false);
 
+  const [selectedFF, setSelectedFF] = useState(null);
+
   const [reload, setReload] = useState(false);
 
   const [formTransferencia] = Form.useForm();
@@ -171,7 +174,6 @@ export default function FondosFijosDashboard() {
   // =====================================================
   const loadFondos = async () => {
     setLoading(true);
-
     const ff = await ffApi.obtenerFondosFijos();
 
     //this returns [] for now
@@ -542,6 +544,7 @@ export default function FondosFijosDashboard() {
                   <Button
                     icon={<InfoOutlined />}
                     onClick={() => {
+                      setSelectedFF(fondo);
                       setDetalleFFOpen(true);
                     }}
                   >
@@ -854,19 +857,25 @@ export default function FondosFijosDashboard() {
         />
       </Modal>
 
-      {/* MODAL CREAR FONDO */}
+      {/* MODAL detalle FONDO */}
 
       <Modal
         title="Detalle fondo fijo"
         open={modalDetalleFFOpen}
-        onCancel={() => setDetalleFFOpen(false)}
+        onCancel={() => {
+          setReload(!reload);
+          setDetalleFFOpen(false);
+        }}
         footer={null}
         okText="Crear fondo"
         cancelText="Cancelar"
         destroyOnClose
         width={"1000px"}
       >
-        <DetalleFondoFijoPage sucursalId={1} />
+        <DashboardGastosSucursal
+          idsucursal={selectedFF?.idsucursal}
+          usarFFParaGastos={1}
+        />
       </Modal>
 
       {/* MODAL TRANSFERENCIA */}
@@ -875,13 +884,13 @@ export default function FondosFijosDashboard() {
         title="Transferir dinero a fondo"
         open={modalTransferenciaVisible}
         onCancel={() => setModalTransferenciaVisible(false)}
-        onOk={() => formTransferencia.submit()}
+        
         okText="Realizar transferencia"
         cancelText="Cancelar"
         destroyOnClose
         footer={null}
       >
-        <TransferenciaAFondo />
+        <TransferenciaAFondo callback={_=>{setReload(!reload);setModalTransferenciaVisible(false);}} />
       </Modal>
     </div>
   );

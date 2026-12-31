@@ -1,130 +1,147 @@
-import {Button, Col, Modal, Row, Select} from "antd"
-import { useEffect, useState } from "react"
-import globals from "@/src/globals"
-import { post_method } from "@/src/helpers/post_helper"
-import { get, post } from "@/src/urls"
-import useStorage from "@/useStorage"
+import { Button, Col, Modal, Row, Select } from "antd";
+import { useEffect, useState } from "react";
+import globals from "@/src/globals";
+import { post_method } from "@/src/helpers/post_helper";
+import { get, post } from "@/src/urls";
+import useStorage from "@/useStorage";
 
 const SucursalSelectModal = (props) => {
-    const [open, setOpen] = useState(false)
-    const [selectedSucursal, setSelectedSucursal] = useState(null)
+  const [open, setOpen] = useState(false);
+  const [selectedSucursal, setSelectedSucursal] = useState(null);
 
-    const [sucursales, setSucursales] = useState([])
+  const [sucursales, setSucursales] = useState([]);
 
-    const [showSelect, setShowSelect] = useState(false);
+  const [showSelect, setShowSelect] = useState(false);
 
-    useEffect(()=>{
-        
-        fetch(get.sucursales)
-        .then(r=>r.json())
-        .then(response=>{
-            const _sucursales = [
-                    ...[{label:"-", value:"-1"}],
-                    ...response.data.map(r=>({
-                        label: r.nombre,
-                        value: r.idsucursal,
-                        idoptica: r.fkoptica,
-                        fk_localidad: r.fk_localidad,
-                        fk_provincia: r.fk_provincia,
-                        cobro_inmediato: +r.cobro_inmediato==1
-                        //useTaller: r.set_env_op_taller,
-                    }))
-                ];
-            setSucursales(
-                _sucursales
-            )
+  useEffect(() => {
+    fetch(get.sucursales)
+      .then((r) => r.json())
+      .then((response) => {
+       // alert(JSON.stringify(response))
+        const _sucursales = [
+          ...[{ label: "-", value: "-1" }],
+          ...response.data.map((r) => ({
+            label: r.nombre,
+            value: r.idsucursal,
+            idoptica: r.fkoptica,
+            fk_localidad: r.fk_localidad,
+            fk_provincia: r.fk_provincia,
+            cobro_inmediato: +r.cobro_inmediato == 1,
+            use_ff: +r.usar_fondo_fijo,
+            //useTaller: r.set_env_op_taller,
+          })),
+        ];
+        setSucursales(_sucursales);
 
-            if(globals.esUsuarioAdmin() || globals.esUsuarioAdminMin() || globals.esUsuarioAdminProv())
-            {
-                setSelectedSucursal(-1)
-                props.callback(-1)
-                return;
-            }
-
-            if(+props.sucursalDefecto>0){
-                on_sucursal_selected(props.sucursalDefecto, _sucursales);
-                props.callback(props.sucursalDefecto);
-                return;
-            }
-
-            if(response.data.length==1)
-            {
-                on_sucursal_selected(response.data[0].idsucursal, _sucursales);
-                props.callback(response.data[0].idsucursal)
-                return;
-            }
-            else{
-                if(typeof globals.obtenerUID()!== 'undefined')
-                {
-                    if(null==selectedSucursal)
-                    {
-                        setOpen(true)
-                        setShowSelect(true);
-                    }
-                }
-            }
-        })
-    },[])
-
-    const on_sucursal_selected = (id, pSource) => {
-        const src = pSource ?? sucursales
-        const obj = src.find(s=>s.value==id);
-
-        if(typeof obj !== 'undefined')
-        {
-            globals.establecerOptica2(obj)
+        if (
+          globals.esUsuarioAdmin() ||
+          globals.esUsuarioAdminMin() ||
+          globals.esUsuarioAdminProv()
+        ) {
+          setSelectedSucursal(-1);
+          props.callback(-1);
+          return;
         }
 
-        globals.establecerSucursal(id)
-        
-        setSelectedSucursal(id)
-    }
+        if (+props.sucursalDefecto > 0) {
+          on_sucursal_selected(props.sucursalDefecto, _sucursales);
+          props.callback(props.sucursalDefecto);
+          return;
+        }
 
-    const aplicar = () => {
-        post_method(post.user_credentials,
-            {
-                idusuario: globals.obtenerUID(),
-                idsucursal: selectedSucursal,
-            },
-            (res)=>{
-                const {setItem} = useStorage();
-                const sucursal = sucursales.find(s=>s.value==selectedSucursal);
-                setItem("cobro_inmediato",  sucursal.cobro_inmediato);
-                setItem("ventas",       res.data[0].ventas);
-                setItem("caja1",        res.data[0].caja1);
-                setItem("caja2",        res.data[0].caja2);
-                setItem("deposito_min", res.data[0].deposito_min);
-                setItem("deposito",     res.data[0].deposito);
-                setItem("admin1",       res.data[0].admin1);
-                setItem("admin2",       res.data[0].admin2);
-                setItem("laboratorio",  res.data[0].laboratorio);
-                
-                setOpen(false);
-               
-                props?.callback?.(selectedSucursal);
+        if (response.data.length == 1) {
+          on_sucursal_selected(response.data[0].idsucursal, _sucursales);
+          props.callback(response.data[0].idsucursal);
+          return;
+        } else {
+          if (typeof globals.obtenerUID() !== "undefined") {
+            if (null == selectedSucursal) {
+              setOpen(true);
+              setShowSelect(true);
             }
-        )
+          }
+        }
+      });
+  }, []);
+
+  const on_sucursal_selected = (id, pSource) => {
+    const src = pSource ?? sucursales;
+    const obj = src.find((s) => s.value == id);
+
+    if (typeof obj !== "undefined") {
+      globals.establecerOptica2(obj);
     }
 
-    return !showSelect ? <></> :  (<>
-        <Modal
-            width={"700px"}
-            footer={null}
-            closable={false}
-            open={open}
-            maskClosable={false}
-            title="Seleccione Sucursal"
-        >
-            <Row>
-                <Col span={24} style={{padding:"1em"}}>
-                    <Select onChange={(v)=>{on_sucursal_selected(v)}} options={sucursales} style={{width:"100%"}} />
-                </Col>
-                <Col span={24}>
-                    <Button disabled={selectedSucursal==null || selectedSucursal<0} type="primary" block onClick={()=>{aplicar()}}>Seleccionar</Button>
-                </Col>
-            </Row>
-        </Modal>
-    </>)
-}
+    globals.establecerSucursal(id);
+
+    setSelectedSucursal(id);
+  };
+
+  const aplicar = () => {
+    post_method(
+      post.user_credentials,
+      {
+        idusuario: globals.obtenerUID(),
+        idsucursal: selectedSucursal,
+      },
+      (res) => {
+        const { setItem } = useStorage();
+        const sucursal = sucursales.find((s) => s.value == selectedSucursal);
+        setItem("cobro_inmediato", sucursal.cobro_inmediato);
+        setItem("ventas", res.data[0].ventas);
+        setItem("caja1", res.data[0].caja1);
+        setItem("caja2", res.data[0].caja2);
+        setItem("deposito_min", res.data[0].deposito_min);
+        setItem("deposito", res.data[0].deposito);
+        setItem("admin1", res.data[0].admin1);
+        setItem("admin2", res.data[0].admin2);
+        setItem("laboratorio", res.data[0].laboratorio);
+        setItem("useff", sucursal.use_ff);
+        setOpen(false);
+
+        props?.callback?.(selectedSucursal);
+      },
+    );
+  };
+
+  return !showSelect ? (
+    <></>
+  ) : (
+    <>
+      <Modal
+        width={"700px"}
+        footer={null}
+        closable={false}
+        open={open}
+        maskClosable={false}
+        title="Seleccione Sucursal"
+      >
+        <Row>
+          <Col span={24} style={{ padding: "1em" }}>
+            <Select
+              onChange={(v) => {
+                on_sucursal_selected(v);
+              }}
+              options={sucursales}
+              style={{ width: "100%" }}
+            />
+          </Col>
+          <Col span={24}>
+            <Button
+              disabled={selectedSucursal == null || selectedSucursal < 0}
+              type="primary"
+              block
+              onClick={() => {
+                aplicar();
+              }}
+            >
+              Seleccionar
+            </Button>
+          </Col>
+        </Row>
+      </Modal>
+    </>
+  );
+};
 
 export default SucursalSelectModal;

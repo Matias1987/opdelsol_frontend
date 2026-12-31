@@ -2,21 +2,23 @@ import { post_method } from "@/src/helpers/post_helper";
 import { get, post } from "@/src/urls";
 import { Button, Col, Input, Row, Select } from "antd";
 import { useEffect, useState } from "react";
+import ffApi from "../fondo_fijo/services/fondoFijosApi";
 
 const TransferenciaAFondo = (props) => {
-    const { idCajaOrigen, idCajaDestino, aFondoFijo, callback } = props;
-    const [data, setData] = useState([]);
-    const [transferencia, setTransferencia] = useState({
-        idCajaOrigen: idCajaOrigen||null,
-        idCajaDestino: idCajaDestino||null,
-        monto: 0,
-        comentarios:"",
-    });
+  const { idCajaOrigen, idCajaDestino, aFondoFijo, callback } = props;
+  const [data, setData] = useState([]);
+  const [transferencia, setTransferencia] = useState({
+    idCajaOrigen: idCajaOrigen || null,
+    idCajaDestino: idCajaDestino || null,
+    monto: 0,
+    comentarios: "",
+    deCajaCentral: true,
+  });
 
-    const onSave = () => {
-        alert(JSON.stringify(transferencia));
-        // Handle save logic here
-        /**
+  const onSave = () => {
+   
+    // Handle save logic here
+    /**
          * {
                 "id_caja_origen":"1",
                 "id_caja_destino":"2",
@@ -24,58 +26,82 @@ const TransferenciaAFondo = (props) => {
                 "comentarios":"nothing..."
             }
          */
-        const url = post.insert.transferencia;
-        post_method(url, transferencia,response=>{
-            alert("Datos Guardados");
-            callback?.()
-        })
-    };
+    const url = post.insert.transferencia_desde_cc;
+    post_method(url, transferencia, (response) => {
+      alert("Datos Guardados");
+      callback?.();
+    });
+  };
 
-    const row_style={
-        padding:"6px"
-    }
+  const row_style = {
+    padding: "6px",
+  };
 
-    useEffect(() => {
+  useEffect(() => {
     // Fetch initial data or perform setup
-        load();
-    }, []);
+    load();
+  }, []);
 
-    const load = _ =>{
-        const url = aFondoFijo ? get.lista_ff : get.lista_cajas;
-        fetch(url)
-        .then(response => response.json())
-        .then((response) => {
-            setData(response || []);
-        });
-    }
+  const load = async (_) => {
+    const ff = await ffApi.obtenerFondosFijos();
 
-    return (
+    const _vv = ff.map((f) => ({ value: f.id, label: f.nombre }));
+    setData(_vv);
+  };
+
+  return (
     <>
+      <Row style={row_style}>
+        <Col span={24}>
+          <Select
+            onChange={(value) => {
+              setTransferencia((t) => ({ ...t, idCajaDestino: value }));
+            }}
+            value={transferencia.idCajaDestino}
+            prefix="Destino:"
+            style={{ width: "100%" }}
+            options={data}
+          />
+        </Col>
+      </Row>
+      <Row style={row_style}>
+        <Col span={24}>Comentarios:</Col>
+        <Col span={24}>
+          <Input.TextArea
+            prefix="Comentarios: "
+            placeholder="Comentarios sobre la transferencia"
+            type="text"
+            value={transferencia.comentarios}
+            onChange={(e) =>
+              setTransferencia({
+                ...transferencia,
+                comentarios: e.target.value,
+              })
+            }
+          />
+        </Col>
+      </Row>
+      <Row style={row_style}>
+        <Col span={24}>
+          <Input
+            prefix="Monto: "
+            placeholder="Monto a Transferir"
+            type="number"
+            value={transferencia.monto}
+            onChange={(e) =>
+              setTransferencia({ ...transferencia, monto: e.target.value })
+            }
+          />
+        </Col>
+      </Row>
 
-    <Row style={row_style}>
-        <Col span={24}>
-            <Select onChange={(value) => setTransferencia({ ...transferencia, idCajaDestino: value })} prefix="Destino:" style={{ width: '100%' }} options={data.map(item => ({ label: item.sucursal, value: item.idcaja }))} />
+      <Row style={row_style}>
+        <Col span={24} style={{ display: "flex", justifyContent: "flex-end" }}>
+          <Button type="primary" onClick={onSave}>
+            Realizar Transferencia
+          </Button>
         </Col>
-    </Row>
-    <Row style={row_style}>
-        <Col span={24}>
-        Comentarios:
-        </Col>
-        <Col span={24}>
-            <Input.TextArea prefix="Comentarios: " placeholder="Comentarios sobre la transferencia" type="text" value={transferencia.comentarios} onChange={(e) => setTransferencia({ ...transferencia, comentarios: e.target.value })} />
-        </Col>
-    </Row>
-    <Row style={row_style}>
-        <Col span={24}>
-            <Input prefix="Monto: " placeholder="Monto a Transferir" type="number" value={transferencia.monto} onChange={(e) => setTransferencia({ ...transferencia, monto: e.target.value })} />
-        </Col>
-    </Row>
-   
-    <Row style={row_style}>
-        <Col span={24} style={{display: 'flex', justifyContent: 'flex-end'}}>
-            <Button type="primary" onClick={onSave}>Realizar Transferencia</Button>
-        </Col>
-    </Row>
+      </Row>
     </>
   );
 };

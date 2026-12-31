@@ -1,24 +1,35 @@
 import ConnectedButton from "@/components/etc/CntButton";
 import GastoForm from "@/components/gastos/GastoForm";
-import globals from "@/src/globals";
-import { formatFloat } from "@/src/helpers/formatters";
 import { get } from "@/src/urls";
-import { Button, Card, Modal, Progress, Space, Statistic, Table } from "antd";
+import { Card, Col, Modal, Row } from "antd";
 import { useEffect, useState } from "react";
 import BarraFFSucursal from "../fondo_fijo/barraFFSucursal";
+import TablaGastos from "./tablaGastos";
 
-const DashboardGastosSucursal = (props) => {
+const DashboardGastosSucursal = ({ usarFFParaGastos, idsucursal }) => {
   const [gastos, setGastos] = useState([]);
   const [open, setOpen] = useState(false);
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(false);
-  const [fondoAsignado, setFondoAsignado] = useState(null);
+  const [totalGastos, setTotalGastos] = useState(0);
   useEffect(() => {
     setLoading(true);
 
-    fetch(get.obtener_gastos_caja + globals.obtenerSucursal())
+    const url = usarFFParaGastos
+      ? get.obtener_gastos_caja_ff + idsucursal
+      : get.lista_gastos_sucursal + idsucursal;
+
+    fetch(url)
       .then((response) => response.json())
       .then((response) => {
+        let _total = 0;
+
+        response.data.forEach((g) => {
+          _total += parseFloat(g.monto);
+        });
+
+        setTotalGastos(_total);
+
         setGastos(
           response.data.map((r) => ({
             idgasto: r.idgasto,
@@ -32,8 +43,6 @@ const DashboardGastosSucursal = (props) => {
       })
       .catch((_) => {});
   }, [reload]);
-
-
 
   return (
     <>
@@ -56,43 +65,43 @@ const DashboardGastosSucursal = (props) => {
       <Card
         title={
           <>
-            Lista de Gastos
-            {/*<ConnectedButton
-              type="primary"
-              size="small"
-              onClick={() => {
-                setOpen(true);
-              }}
-            >
-              Cargar Gasto
-            </ConnectedButton>*/}
+            Lista de Gastos &nbsp;
+            {usarFFParaGastos ? (
+              <></>
+            ) : (
+              <ConnectedButton
+                type="primary"
+                size="small"
+                onClick={() => {
+                  setOpen(true);
+                }}
+              >
+                Cargar Gasto
+              </ConnectedButton>
+            )}
           </>
         }
         style={{ boxShadow: "5px 8px 24px 5px rgba(208, 216, 243, 0.6)" }}
       >
-        <BarraFFSucursal />
-        <Table
-          rowClassName={(record, index) =>
-            index % 2 === 0 ? "table-row-light" : "table-row-dark"
-          }
-          size="small"
-          scroll={{ y: "450px" }}
-          loading={loading}
-          dataSource={gastos}
-          columns={[
-            { width: "50px", dataIndex: "idgasto", title: "Nro." },
-            { width: "50px", dataIndex: "fecha_f", title: "Fecha" },
-            {
-              width: "60px",
-              dataIndex: "monto",
-              title: <div style={{ textAlign: "right" }}>Monto</div>,
-              render: (_, { monto }) => (
-                <div style={{ textAlign: "right" }}>$ {formatFloat(monto)}</div>
-              ),
-            },
-            { width: "100px", dataIndex: "concepto_gasto", title: "Concepto" },
-          ]}
-        />
+        <Row>
+          <Col span={24}>
+            {usarFFParaGastos ? (
+              <BarraFFSucursal
+                reload={reload}
+                totalGastos={totalGastos}
+                idsucursal={idsucursal}
+                onAgregarGastoClick={(_) => setOpen(true)}
+              />
+            ) : (
+              <></>
+            )}
+          </Col>
+        </Row>
+        <Row>
+          <Col span={24}>
+            <TablaGastos gastos={gastos} loading={loading} key={reload} />
+          </Col>
+        </Row>
       </Card>
     </>
   );

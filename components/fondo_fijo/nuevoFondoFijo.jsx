@@ -51,14 +51,14 @@ const NuevoFondoFijo = ({ callback }) => {
     }*/
 
     const payload = {
-      idsucursalDestino: valores.sucursalId,
+      idsucursal: valores.sucursalId,
       saldo: montoInicial,
       montoInicial,
       saldoMinimo,
       estado: "ABIERTA",
     };
 
-    alert(JSON.stringify(payload))
+  //  alert(JSON.stringify(payload))
 
     ffApi.agregarFondoFijo(payload, (response) => {
       callback?.(response);
