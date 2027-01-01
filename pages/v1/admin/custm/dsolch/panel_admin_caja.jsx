@@ -2,6 +2,7 @@ import LayoutAdmin from "@/components/layout/layout_admin";
 import { Tabs } from "antd";
 import { useState } from "react";
 import dynamic from "next/dynamic";
+import FondosFijosDashboard from "@/components/fondo_fijo/fondosFijosDashboard";
 
 const ListadoCajasAdmin = dynamic(
   () => import("@/components/admin/caja/ListadoCajasAdmin"),
@@ -41,6 +42,13 @@ export default function PanelAdminCaja() {
       label: "Caja Sucursales Pendientes",
       children: (
         <ListadoCajaSucursales onModificationDone={(_) => setReload(!reload)} />
+      ),
+    },
+    {
+      key: "4",
+      label: "Fondos Fijos",
+      children: (
+        <FondosFijosDashboard onModificationDone={(_) => setReload(!reload)} />
       ),
     },
     {

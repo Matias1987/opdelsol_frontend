@@ -182,12 +182,14 @@ const BarraFFSucursal = ({
   }
 
   function cerrar() {
+   
     if(!confirm("cerrar fondo fijo"))
     {
       return
     }
     setFormEnabled(false)
-    fetch(get.cerrar_ff)
+    
+    fetch(get.cerrar_ff + idsucursal )
       .then((r) => r.json())
       .then((r) => {
         onCerrarFF?.();

@@ -489,9 +489,9 @@ export default function FondosFijosDashboard() {
           const porcentaje =
             fondo.montoInicial > 0
               ? Math.min(
-                  100,
-                  Math.max(0, (fondo.saldo / fondo.montoInicial) * 100),
-                )
+                100,
+                Math.max(0, (fondo.saldo / fondo.montoInicial) * 100),
+              )
               : 0;
 
           return (
@@ -506,7 +506,7 @@ export default function FondosFijosDashboard() {
                 extra={<Tag color={estado.color}>{estado.texto}</Tag>}
               >
                 <Text type="secondary">
-                  <BankOutlined /> {obtenerSucursal(fondo.sucursalId)}
+                  <BankOutlined /> {fondo.nombre}
                 </Text>
 
                 <div style={{ marginTop: 20 }}>
@@ -525,10 +525,10 @@ export default function FondosFijosDashboard() {
                   }
                 />
 
-                <Text type="secondary">
+                {/* <Text type="secondary">
                   Referencia inicial: {formatoMoneda(fondo.montoInicial)}
                 </Text>
-
+                */}
                 <Divider style={{ margin: "16px 0" }} />
 
                 <Space
@@ -884,13 +884,13 @@ export default function FondosFijosDashboard() {
         title="Transferir dinero a fondo"
         open={modalTransferenciaVisible}
         onCancel={() => setModalTransferenciaVisible(false)}
-        
+
         okText="Realizar transferencia"
         cancelText="Cancelar"
         destroyOnClose
         footer={null}
       >
-        <TransferenciaAFondo callback={_=>{setReload(!reload);setModalTransferenciaVisible(false);}} />
+        <TransferenciaAFondo callback={_ => { setReload(!reload); setModalTransferenciaVisible(false); }} />
       </Modal>
     </div>
   );

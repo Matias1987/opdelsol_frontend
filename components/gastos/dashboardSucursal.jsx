@@ -92,6 +92,7 @@ const DashboardGastosSucursal = ({ usarFFParaGastos, idsucursal }) => {
                 totalGastos={totalGastos}
                 idsucursal={idsucursal}
                 onAgregarGastoClick={(_) => setOpen(true)}
+                onCerrarFF={_=>{setReload(!reload)}}
               />
             ) : (
               <></>

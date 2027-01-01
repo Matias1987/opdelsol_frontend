@@ -68,6 +68,7 @@ const TransferenciaAFondo = (props) => {
         <Col span={24}>Comentarios:</Col>
         <Col span={24}>
           <Input.TextArea
+            maxLength={150}
             prefix="Comentarios: "
             placeholder="Comentarios sobre la transferencia"
             type="text"
