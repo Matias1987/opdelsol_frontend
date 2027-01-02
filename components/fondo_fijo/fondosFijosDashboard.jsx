@@ -641,7 +641,7 @@ export default function FondosFijosDashboard() {
               valueStyle={{ color: "#1677ff" }}
             />
           </Card>
-        </Col>*/}
+        </Col>
 
         <Col xs={24} sm={12} xl={6}>
           <Card>
@@ -674,7 +674,8 @@ export default function FondosFijosDashboard() {
               prefix={<HistoryOutlined />}
             />
           </Card>
-        </Col>
+        </Col>*/}
+        
       </Row>
 
       {/* ALERTAS */}
@@ -713,6 +714,7 @@ export default function FondosFijosDashboard() {
             },
             {
               key: "movimientos",
+              disabled:true,
               label: (
                 <Space>
                   <HistoryOutlined />
@@ -771,6 +773,7 @@ export default function FondosFijosDashboard() {
             },
             {
               key: "informes",
+              disabled:true,
               label: (
                 <Space>
                   <FileTextOutlined />
