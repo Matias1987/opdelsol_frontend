@@ -136,12 +136,12 @@ const Pagare = (props) => {
                     %
                   </span>
                   &nbsp;
-                  C.F.T.:{" "}
+             { /*    C.F.T.:{" "}
                   {getTnaYCft(
                     parseFloat(modoPago.monto),
                     parseFloat(modoPago.monto_cuota),
                     +modoPago.cant_cuotas,
-                  ).custom.cft}{" "}
+                  ).custom.cft}{" "}*/}
                 </p>
                 <p>El sistema de amortización del capital es constante.</p>
                 <p>
