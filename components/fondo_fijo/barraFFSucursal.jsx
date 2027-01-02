@@ -1,41 +1,21 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Card,
   Row,
   Col,
   Statistic,
   Progress,
-  Table,
-  Tag,
   Button,
-  Modal,
-  Form,
-  Input,
-  InputNumber,
-  DatePicker,
   Space,
   Typography,
-  Alert,
-  message,
   Spin,
 } from "antd";
-import {
-  WalletOutlined,
-  DollarOutlined,
-  ArrowDownOutlined,
-  PercentageOutlined,
-  FileTextOutlined,
-  CalendarOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-} from "@ant-design/icons";
-import dayjs from "dayjs";
+import { DollarOutlined } from "@ant-design/icons";
 import fetchConRetryYTimeout from "@/src/helpers/get_helper";
 import { get } from "@/src/urls";
 import CerrarFondoFijoModal from "./cerrarFF";
-import GastoForm from "../gastos/GastoForm";
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 const BarraFFSucursal = ({
   totalGastos,
@@ -182,18 +162,16 @@ const BarraFFSucursal = ({
   }
 
   function cerrar() {
-   
-    if(!confirm("cerrar fondo fijo"))
-    {
-      return
+    if (!confirm("cerrar fondo fijo")) {
+      return;
     }
-    setFormEnabled(false)
-    
-    fetch(get.cerrar_ff + idsucursal )
+    setFormEnabled(false);
+
+    fetch(get.cerrar_ff + idsucursal)
       .then((r) => r.json())
       .then((r) => {
         onCerrarFF?.();
-        setFormEnabled(true)
+        setFormEnabled(true);
       });
   }
 
